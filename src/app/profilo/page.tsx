@@ -10,6 +10,12 @@ interface InviteRow {
   accepted_at: string | null
 }
 
+interface MemberProfileRow {
+  email: string | null
+  name: string | null
+  avatar_url: string | null
+}
+
 export default async function ProfilePage() {
   const { user, profile } = await getCurrentUserProfile()
 
@@ -25,14 +31,15 @@ export default async function ProfilePage() {
   }
 
   let initialInvites: InviteRow[] = []
+  let initialProfiles: MemberProfileRow[] = []
   if (profile.is_admin) {
     const supabase = await createSupabaseServerClient()
-    const { data } = await supabase
-      .from('invites')
-      .select('id, email, accepted_at')
-      .order('created_at', { ascending: false })
-      .returns<InviteRow[]>()
-    initialInvites = data ?? []
+    const [{ data: inviteRows }, { data: profileRows }] = await Promise.all([
+      supabase.from('invites').select('id, email, accepted_at').order('created_at', { ascending: false }).returns<InviteRow[]>(),
+      supabase.from('profiles').select('email, name, avatar_url').returns<MemberProfileRow[]>(),
+    ])
+    initialInvites = inviteRows ?? []
+    initialProfiles = profileRows ?? []
   }
 
   return (
@@ -41,7 +48,7 @@ export default async function ProfilePage() {
       <main className="page-wrap space-y-6">
         <h1 className="page-title">Profilo</h1>
         <ProfileEditor name={profile.name ?? ''} avatarUrl={profile.avatar_url ?? ''} />
-        {profile.is_admin && <InviteManager initialInvites={initialInvites} />}
+        {profile.is_admin && <InviteManager initialInvites={initialInvites} initialProfiles={initialProfiles} />}
       </main>
     </div>
   )

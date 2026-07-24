@@ -333,11 +333,13 @@ Transizione stato evento:
 - Fallback legacy senza `scheduled_at`: confronto su fine giornata della `date`.
 
 ### 6.4 Inviti admin
-Pagina: `/profilo` — componente: `src/components/InviteManager.tsx`.
+Pagina: `/profilo` — componente: `src/components/InviteManager.tsx`, dati iniziali (`invites` + `profiles`) caricati server-side in `src/app/profilo/page.tsx` e passati come prop (`initialInvites`, `initialProfiles`) — nessun fetch client-side al mount, per evitare un `setState` dentro un `useEffect` (la regola ESLint `react-hooks/set-state-in-effect` di questo progetto lo blocca come errore, non warning; il fix corretto è spostare il fetch iniziale lato server, coerente con come ogni altra pagina di questa app già carica i dati iniziali).
 
 - Admin inserisce email in `public.invites`.
 - Solo le email presenti nell'invite list possono completare il login Google.
-- Elenco inviti con stato (in attesa / accettato) e timestamp accettazione.
+- Elenco inviti con stato (in attesa / accettato) e timestamp accettazione. Per gli inviti accettati, la riga incrocia l'email con `profiles` (`Map` case-insensitive costruita in `useMemo` da `initialProfiles`) per mostrare `Avatar` + nome invece della semplice email — se non trova un profilo corrispondente (raro: invito segnato accettato ma nessun profilo con quell'email), ripiega sulla visualizzazione a sola email.
+- **Rimozione invito in attesa** (`invites_delete_admin`, `supabase/migrations/20260724150000_invites_delete_admin.sql`): bottone visibile solo su righe con `accepted_at` nullo, con modal di conferma (`ui/Modal.tsx`, stesso pattern di `PlannerBoard.tsx`/`FeedbackBoard.tsx`), poi `delete().eq('id', invite.id)`. Nessuna policy `delete` esisteva prima su `invites`.
+- **Nota importante scoperta durante l'implementazione** (rilevante per un futuro "revoca accesso membro attivo", vedi `docs/next-steps.md`): `invites` viene consultata **una sola volta**, al primo login (`src/app/auth/callback/route.ts`, `finalizeInviteOnlySignIn`), solo per decidere se impostare `profiles.is_member = true`. Dopo di che non viene più consultata: cancellare la riga `invites` di qualcuno che ha già effettuato l'accesso **non** gli toglie l'accesso, perché `profiles.is_member` (verificato in `src/proxy.ts`) è l'unico gate reale. Per questo il bottone di rimozione è mostrato solo per gli inviti mai accettati, dove cancellare la riga è l'unica cosa sensata da fare.
 
 ### 6.5 Design System UI
 

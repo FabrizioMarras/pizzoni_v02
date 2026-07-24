@@ -180,8 +180,9 @@ Il flusso di pianificazione e votazione-first: prima si vota la data, poi l'even
 
 **Sezione admin — Inviti:**
 - Inserimento email da invitare (deve essere una Gmail, necessaria per il login Google).
-- Elenco inviti inviati con stato (in attesa / accettato) e data accettazione.
+- Elenco inviti inviati con stato (in attesa / accettato) e data accettazione. Per chi ha già accettato, la riga mostra avatar e nome (come appaiono nel resto dell'app) invece della semplice email.
 - Le email invitate possono autenticarsi con Google al primo accesso.
+- **Rimozione invito in attesa:** un invito non ancora accettato può essere rimosso (con conferma) — l'email non potrà più registrarsi finché non viene invitata di nuovo. Non è ancora possibile rimuovere/revocare l'accesso a chi ha già accettato ed è entrato nell'app (vedi backlog).
 
 ---
 
@@ -237,3 +238,4 @@ Una volta installata, l'app si apre dall'icona come le altre; se manca la connes
 - 2026-07-24: Aggiunta la pagina Feedback: chiunque puo scrivere e vedere feedback/segnalazioni; solo un admin puo segnarli come fatti, assegnare una priorita o eliminarli (singolarmente, in gruppo o tutti insieme). Vedi sezione 8.
 - 2026-07-24: Aggiunta la pagina Statistiche: grafico interattivo "I Pizzoni a Confronto" per confrontare tutti i membri su una metrica a scelta (recensioni, eventi, foto, pizzerie proposte, feedback), con la propria barra evidenziata, piu i record di gruppo (pizzeria/citta piu visitata, evento con punteggio piu alto). Vedi sezione 7.
 - 2026-07-24: Aggiunta una barra di scorciatoie in fondo allo schermo su mobile (Classifica, Eventi, Pizzerie, Statistiche), come nelle app native — il menu completo resta comunque disponibile toccando "Menu" in alto.
+- 2026-07-24: Nella sezione Inviti del profilo admin, gli inviti accettati mostrano ora avatar e nome del membro; e possibile rimuovere un invito ancora in attesa (mai accettato).
