@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
+import MobileBottomNav from '@/components/MobileBottomNav'
 import './globals.css'
 
 const baseUrl =
@@ -30,12 +31,13 @@ export default function RootLayout({
 
   return (
     <html lang="it" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col pb-16 md:pb-0">
         <ServiceWorkerRegister />
         <ToastProvider>{children}</ToastProvider>
         <footer className="mt-auto px-4 pb-5 pt-3 text-center text-xs text-[var(--ink-soft)]">
           © {new Date().getFullYear()} FM Consulting
         </footer>
+        <MobileBottomNav />
         {gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />

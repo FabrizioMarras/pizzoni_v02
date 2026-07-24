@@ -35,6 +35,7 @@ App privata per un gruppo chiuso: organizza serate pizza, vota le date, registra
 - App installabile (PWA): manifest + icone generate via `ImageResponse` + service worker con cache degli asset statici e pagina di fallback offline
 - Pagina Feedback: chiunque puo inviare/vedere feedback e modificare il proprio; solo l'admin puo segnare come fatto, assegnare priorita (alta/media/bassa) o eliminare (singolo, selezione multipla o tutto), con filtri per stato e priorita
 - Pagina Statistiche: grafico interattivo "I Pizzoni a Confronto" (barre orizzontali disegnate a mano, nessuna libreria di grafici) che confronta tutti i membri su una metrica selezionabile (recensioni, eventi, foto, pizzerie proposte, feedback), con la propria barra evidenziata; sotto, card con i record di gruppo (pizzeria piu gettonata per numero di partecipanti, citta piu visitata, evento con punteggio piu alto)
+- Barra di navigazione fissa in basso su mobile (come nelle app native): 4 scorciatoie — Classifica, Eventi, Pizzerie, Statistiche — indipendente dal menu hamburger esistente, nascosta su desktop e sulle pagine di login
 
 ## Stack
 

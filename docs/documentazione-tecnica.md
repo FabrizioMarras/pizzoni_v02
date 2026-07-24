@@ -412,6 +412,15 @@ Pagina: `/statistiche` — server component `src/app/statistiche/page.tsx`, graf
   - **"Evento con punteggio più alto"**: media di `final_score` per singola visita (da `reviews` raggruppate per visita, non per pizzeria come in `Leaderboard.tsx`), con una soglia minima di 2 recensioni per essere eleggibile — evita che una singola recensione entusiasta batta un evento votato da piu persone con una media piu onesta ma leggermente piu bassa.
 - Deciso esplicitamente di non aggiungere: una card "statistiche personali" separata (il grafico stesso mostra gia il proprio numero) ne una tabella completa utenti × metriche (troppo densa su mobile).
 
+### 6.11 Barra di navigazione mobile in basso
+Componente: `src/components/MobileBottomNav.tsx` (`'use client'`), montato **una sola volta** in `src/app/layout.tsx` (accanto al footer, fuori da `{children}`) — stesso principio gia usato per `ServiceWorkerRegister`. A differenza di `Nav.tsx`, che viene importato singolarmente in ogni `page.tsx` (nessun layout condiviso per le pagine autenticate), questo componente non richiede modifiche pagina-per-pagina.
+
+- 4 voci fisse: Classifica, Eventi, Pizzerie, Statistiche (Profilo escluso di proposito — poco da modificare una volta impostato; Statistiche invece si controlla spesso). Il menu hamburger esistente in `Nav.tsx` non e stato toccato: le due barre coesistono, indipendenti.
+- Si nasconde da solo (`return null`) su `/accedi` e `/auth/*` leggendo `usePathname()`, dato che quelle pagine non hanno nemmeno il `Nav` in alto. Nascosto su desktop via `md:hidden`.
+- Stile: nuova classe `.bottom-nav` in `globals.css`, gemella di `.top-nav` (stesso `background: var(--panel)`, `backdrop-filter: blur(8px)`, `z-index: 40`) ma `position: fixed; bottom: 0` invece di `sticky; top: 0`, con `padding-bottom: max(0.5rem, env(safe-area-inset-bottom))` per l'home indicator di iOS (stessa tecnica gia usata in `PhotoGalleryManager.tsx` per la vista fotocamera).
+- Il `<body>` in `layout.tsx` ha `pb-16 md:pb-0` per riservare spazio in fondo (solo mobile) cosi il footer/contenuto non finisce sotto la barra fissa.
+- Bug di sviluppo incontrato (non del codice): dopo aver aggiunto la classe CSS, il dev server (Turbopack) ha continuato a servire il chunk CSS precedente, facendo apparire l'elemento senza `position: fixed` (renderizzato in fondo alla pagina invece che ancorato al viewport). Risolto con `rm -rf .next` + riavvio del dev server — nessuna modifica di codice necessaria.
+
 ---
 
 ## 7. API interne
