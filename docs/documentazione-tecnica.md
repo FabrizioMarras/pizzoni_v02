@@ -421,6 +421,20 @@ Componente: `src/components/MobileBottomNav.tsx` (`'use client'`), montato **una
 - Il `<body>` in `layout.tsx` ha `pb-16 md:pb-0` per riservare spazio in fondo (solo mobile) cosi il footer/contenuto non finisce sotto la barra fissa.
 - Bug di sviluppo incontrato (non del codice): dopo aver aggiunto la classe CSS, il dev server (Turbopack) ha continuato a servire il chunk CSS precedente, facendo apparire l'elemento senza `position: fixed` (renderizzato in fondo alla pagina invece che ancorato al viewport). Risolto con `rm -rf .next` + riavvio del dev server — nessuna modifica di codice necessaria.
 
+### 6.12 Menu desktop con overflow ("•••")
+`src/components/Nav.tsx`: con 7 voci + "Esci", la barra desktop andava a capo su una seconda riga tra i 768px e i ~1024px. Risolto con un pattern "priority nav" a soglie fisse (niente `ResizeObserver`/misurazione JS, per evitare un flash tra stato iniziale e stato post-misurazione):
+
+- `items` resta l'unica fonte di verita; `priorityItems`/`moreItems` sono derivati filtrando per href (`PRIORITY_HREFS`, le stesse 4 voci di `MobileBottomNav.tsx` — Classifica, Eventi, Pizzerie, Statistiche) invece di mantenere due liste separate.
+- 768-1023px (`md` a `lg`): `priorityItems` sempre inline, `moreItems` dietro un pulsante "•••" (`FiMoreHorizontal`) che apre un pannello a tendina ancorato (stessi token visivi di `.top-nav`: `var(--panel)` + `backdrop-filter: blur(8px)`).
+- 1024px in su (`lg`): tutte le 7 voci inline, nessun pulsante "•••" — soglie verificate empiricamente via screenshot Playwright a piu larghezze (768, 850, 957, 1023, 1024, 1100, 1280), non assunte.
+- Il menu hamburger sotto i 768px non e stato toccato.
+
+**Bug scoperto durante l'implementazione (preesistente, non introdotto oggi): `backdrop-filter` come containing block.** Il pannello "•••" e, soprattutto, il menu hamburger mobile esistente sono entrambi discendenti di `<nav className="top-nav">`, che ha `backdrop-filter: blur(8px)`. Per specifica CSS, `backdrop-filter` (come `transform`/`filter`/`perspective`/`will-change`) crea un containing block per i discendenti `position: fixed`/`absolute` — quindi un `<div className="fixed inset-0">` dentro `.top-nav` non si ancora piu al viewport ma al box di `.top-nav` stesso. Due conseguenze osservate:
+1. Il backdrop invisibile del pannello "•••" (pensato per chiudere il menu al click fuori) non copriva il resto della pagina, quindi cliccare altrove non chiudeva il menu.
+2. Il menu hamburger mobile, allo stesso modo contenuto dentro `.top-nav`, restava scoped alla stacking context di `.top-nav` (`z-40` a livello di `<body>`) invece di competere direttamente col resto della pagina — e con `MobileBottomNav` (`.bottom-nav`, anch'esso `z-40` ma dopo nel DOM, quindi vincente a parita di z-index), il menu hamburger aperto si vedeva "sotto" la barra di navigazione mobile invece di coprirla.
+
+Risolto per entrambi con `createPortal` (da `react-dom`) verso `document.body`, stesso pattern gia usato in `ui/Modal.tsx` — questo li fa uscire dalla stacking context di `.top-nav` e ancorarli correttamente al viewport/`<body>`.
+
 ---
 
 ## 7. API interne
