@@ -14,11 +14,12 @@ Per i dettagli tecnici, vedere `docs/documentazione-tecnica.md`.
 4. [Eventi](#4-eventi-eventi)
 5. [Dettaglio Evento](#5-dettaglio-evento-eventiid)
 6. [Votazione](#6-votazione-in-eventi)
-7. [Feedback](#7-feedback-feedback)
-8. [Profilo](#8-profilo-profilo)
-9. [Errore autenticazione](#9-errore-autenticazione-authauth-code-error)
-10. [Installazione come app sul telefono](#10-installazione-come-app-sul-telefono)
-11. [Changelog](#changelog)
+7. [Statistiche](#7-statistiche-statistiche)
+8. [Feedback](#8-feedback-feedback)
+9. [Profilo](#9-profilo-profilo)
+10. [Errore autenticazione](#10-errore-autenticazione-authauth-code-error)
+11. [Installazione come app sul telefono](#11-installazione-come-app-sul-telefono)
+12. [Changelog](#changelog)
 
 ---
 
@@ -157,7 +158,14 @@ Il flusso di pianificazione e votazione-first: prima si vota la data, poi l'even
 
 ---
 
-## 7. Feedback (`/feedback`)
+## 7. Statistiche (`/statistiche`)
+
+- **Grafico "I Pizzoni a Confronto":** un bottone per metrica (Recensioni, Eventi, Foto, Pizzerie proposte, Feedback) fa vedere una classifica a barre di tutti i membri su quella metrica, dalla piu alta alla piu bassa.
+- La tua barra e evidenziata in un colore diverso (oliva invece di terracotta) con l'etichetta "(tu)", cosi vedi subito dove ti posizioni rispetto agli altri.
+- Tutti i membri compaiono sempre nel grafico, anche con 0, cosi la classifica resta completa qualunque metrica scegli.
+- Sotto il grafico, tre riquadri mostrano i record di gruppo: la pizzeria piu gettonata (in base al numero totale di persone che l'hanno visitata, non al numero di occasioni), la citta piu visitata e l'evento con il punteggio piu alto, richiesto almeno due recensioni (con link al dettaglio evento).
+
+## 8. Feedback (`/feedback`)
 
 - Chiunque puo scrivere un feedback (un miglioramento da suggerire o qualcosa che non funziona) tramite un semplice campo di testo.
 - L'elenco mostra tutti i feedback di tutti i membri, con lo stato (fatto/da fare) sempre visibile.
@@ -166,7 +174,7 @@ Il flusso di pianificazione e votazione-first: prima si vota la data, poi l'even
 - **Eliminazione (solo admin):** un singolo feedback, una selezione di piu elementi, oppure l'intero elenco — sempre con una richiesta di conferma prima di procedere, perche l'azione e irreversibile.
 - **Filtri:** per stato (tutti / da fare / fatti) e per priorita.
 
-## 8. Profilo (`/profilo`)
+## 9. Profilo (`/profilo`)
 
 - Modifica profilo personale: nome e URL avatar.
 
@@ -177,7 +185,7 @@ Il flusso di pianificazione e votazione-first: prima si vota la data, poi l'even
 
 ---
 
-## 9. Errore autenticazione (`/auth/auth-code-error`)
+## 10. Errore autenticazione (`/auth/auth-code-error`)
 
 - Pagina di fallback in caso di errore durante il login.
 - Mostra il motivo principale (es. email non invitata).
@@ -185,7 +193,7 @@ Il flusso di pianificazione e votazione-first: prima si vota la data, poi l'even
 
 ---
 
-## 10. Installazione come app sul telefono
+## 11. Installazione come app sul telefono
 
 Pizzoni si puo installare sulla schermata home del telefono, come un'app vera e propria (icona, apertura a schermo intero, nessuna barra del browser). Non e un file da scaricare ne un'app da cercare nello store: e una funzione del browser che "aggiunge" il sito come app.
 
@@ -225,5 +233,6 @@ Una volta installata, l'app si apre dall'icona come le altre; se manca la connes
 - 2026-07-23: Aggiunti placeholder di caricamento (skeleton) su Classifica, Eventi, Pizzerie e dettaglio evento, cosi la pagina non resta vuota su connessioni lente mentre i dati arrivano.
 - 2026-07-23: Aggiunto un tema scuro automatico che segue le preferenze del dispositivo/browser (nessun interruttore manuale in app): se il telefono o il computer sono impostati su tema scuro, Pizzoni si adatta da solo.
 - 2026-07-24: Corretti alcuni punti rimasti chiari in tema scuro dopo il rilascio: il menu mobile e le finestre di dialogo (es. creazione/modifica votazione) ora seguono correttamente il tema scuro.
-- 2026-07-24: Pizzoni e ora installabile sulla schermata home del telefono (icona propria, apertura a schermo intero, schermata "Sei offline" quando manca la connessione). Vedi sezione 10.
-- 2026-07-24: Aggiunta la pagina Feedback: chiunque puo scrivere e vedere feedback/segnalazioni; solo un admin puo segnarli come fatti, assegnare una priorita o eliminarli (singolarmente, in gruppo o tutti insieme). Vedi sezione 7.
+- 2026-07-24: Pizzoni e ora installabile sulla schermata home del telefono (icona propria, apertura a schermo intero, schermata "Sei offline" quando manca la connessione). Vedi sezione 11.
+- 2026-07-24: Aggiunta la pagina Feedback: chiunque puo scrivere e vedere feedback/segnalazioni; solo un admin puo segnarli come fatti, assegnare una priorita o eliminarli (singolarmente, in gruppo o tutti insieme). Vedi sezione 8.
+- 2026-07-24: Aggiunta la pagina Statistiche: grafico interattivo "I Pizzoni a Confronto" per confrontare tutti i membri su una metrica a scelta (recensioni, eventi, foto, pizzerie proposte, feedback), con la propria barra evidenziata, piu i record di gruppo (pizzeria/citta piu visitata, evento con punteggio piu alto). Vedi sezione 7.

@@ -399,6 +399,19 @@ Pagina: `/feedback` — componente: `src/components/FeedbackBoard.tsx`, data lay
 - Filtri: stato (tutti/da fare/fatti) e priorita, entrambi calcolati client-side sull'elenco gia caricato (`useMemo`), stesso pattern di `PizzeriaManager.tsx`.
 - Nessun Supabase Realtime su questa tabella: a differenza della votazione, il feedback e asincrono (non richiede una sessione collaborativa dal vivo).
 
+### 6.10 Statistiche
+Pagina: `/statistiche` — server component `src/app/statistiche/page.tsx`, grafico `src/components/StatsChart.tsx` (`'use client'`).
+
+- Nessuna nuova tabella/migrazione: tutte le metriche derivano da `visit_attendees`, `reviews`, `photos`, `pizzerias`, `feedback` (gia con RLS `select` aperta a ogni utente autenticato). Query "grezze" (solo la colonna utente di ciascuna tabella) in `Promise.all`, poi conteggio per profilo in JS — stesso principio di aggregazione client-side gia usato in `Leaderboard.tsx`, nessuna vista/RPC SQL dedicata.
+- Grafico: barre orizzontali disegnate a mano (div con `width` in percentuale sul valore massimo), nessuna libreria di grafici esterna. Selettore metrica (Recensioni/Eventi/Foto/Pizzerie proposte/Feedback) con gli stessi bottoni segmentati di `PizzeriaManager.tsx`. Il valore numerico e renderizzato dentro la barra stessa, allineato al bordo destro del riempimento (`justify-end` + testo bianco); la barra ha una `min-width` fissa in pixel (non solo percentuale) per garantire che il numero resti leggibile anche a valore 0 su schermi stretti.
+- La barra dell'utente loggato e evidenziata con il gradiente oliva invece di terracotta, piu il suffisso "(tu)" nel nome — tutti gli utenti (inclusa la barra "tu") restano sempre visibili nel confronto, cosi la classifica e completa cambiando metrica.
+- La colonna nome ha una larghezza fissa (`w-32`/`w-40`) con `min-w-0` esplicito sull'elemento flex e sullo `span` del nome: senza `min-w-0` un flex item di default non si restringe sotto la dimensione del proprio contenuto (`min-width: auto`), quindi `truncate` viene ignorato e nomi lunghi spingono l'inizio della barra fuori allineamento riga per riga — bug reale corretto durante questa sessione.
+- Sotto il grafico, 3 card di record di gruppo:
+  - **"Pizzeria più gettonata"**: conta le presenze totali (`visit_attendees`) sommate su tutte le visite di ogni pizzeria, non il numero di occasioni — una pizzeria visitata una volta da 15 persone conta piu di una visitata 5 volte da 2 persone. Implementato risolvendo ogni `visit_id` a pizzeria tramite una mappa costruita da `visits(pizzerias(name, city))`, poi contando le righe di `visit_attendees` attraverso quella mappa.
+  - **"Città più visitata"**: questa resta invece basata sul numero di occasioni (visite), non sulle presenze — nessuna richiesta di cambiarla, a differenza della card pizzeria.
+  - **"Evento con punteggio più alto"**: media di `final_score` per singola visita (da `reviews` raggruppate per visita, non per pizzeria come in `Leaderboard.tsx`), con una soglia minima di 2 recensioni per essere eleggibile — evita che una singola recensione entusiasta batta un evento votato da piu persone con una media piu onesta ma leggermente piu bassa.
+- Deciso esplicitamente di non aggiungere: una card "statistiche personali" separata (il grafico stesso mostra gia il proprio numero) ne una tabella completa utenti × metriche (troppo densa su mobile).
+
 ---
 
 ## 7. API interne
