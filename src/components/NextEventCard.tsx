@@ -81,7 +81,7 @@ export default async function NextEventCard({ showCreateAction = true, visit }: 
     return (
       <section className="glass-card p-5">
         <h2 className="mb-1 text-2xl" style={{ fontFamily: 'var(--font-display)' }}>
-          Prossimo Evento Pizzoni
+          Prossimo Evento
         </h2>
         <p className="page-subtitle">Nessun evento confermato al momento.</p>
         {showCreateAction && (
@@ -129,7 +129,7 @@ export default async function NextEventCard({ showCreateAction = true, visit }: 
 
         <div className="flex flex-1 flex-col">
           <h2 className="mb-1 text-2xl" style={{ fontFamily: 'var(--font-display)' }}>
-            Prossimo Evento Pizzoni
+            Prossimo Evento
           </h2>
           <p className="text-sm text-[var(--ink)]">
             <span className="font-semibold">{pizzeria.name}</span> ·{' '}
