@@ -21,12 +21,12 @@ App privata per un gruppo chiuso: organizza serate pizza, vota le date, registra
   - Cancellazione votazione aperta (solo admin)
 - Dettaglio evento con sezioni collassabili:
   - Impostazione orario prenotazione (owner/admin)
-  - Cambio pizzeria associata (owner/admin)
+  - Cambio pizzeria associata (owner/admin), con nome modificabile quando si cerca su Google (se Google restituisce solo un indirizzo, il nome va inserito a mano)
   - Gestione partecipanti (admin puo aggiungere/rimuovere qualsiasi membro)
   - Recensioni per categoria (0-10, supporto mezzi punti)
   - Note evento multiutente (ogni autore gestisce le proprie)
   - Foto: upload da file o camera, tag unico "foto della serata"
-- Export calendario `.ics` per ogni evento
+- Condivisione evento dal dettaglio (WhatsApp, copia link, altre app) e aggiunta al calendario (Google Calendar o file `.ics`) per gli eventi futuri
 - Anteprime OG dinamiche per la condivisione evento (WhatsApp, Telegram, etc.)
 - Vercel Cron per prevenire la pausa automatica del DB Supabase piano free, protetto da `CRON_SECRET`
 - Proxy server-side per gli avatar Google (`/api/avatar`), per evitare blocchi del browser sugli hotlink diretti

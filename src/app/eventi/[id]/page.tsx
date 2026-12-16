@@ -6,6 +6,7 @@ import AttendeesManager from '@/components/AttendeesManager'
 import EventNotesManager from '@/components/EventNotesManager'
 import EventLocationManager from '@/components/EventLocationManager'
 import EventScheduleManager from '@/components/EventScheduleManager'
+import EventShareActions from '@/components/EventShareActions'
 import PhotoGalleryManager from '@/components/PhotoGalleryManager'
 import ReviewForm from '@/components/ReviewForm'
 import { getProfileMembershipFlags } from '@/lib/profile-flags'
@@ -20,6 +21,7 @@ import { getEventImageSrc } from '@/lib/pizzeria-image'
 import { createSupabaseAdminClient } from '@/lib/supabase-admin'
 import { firstOrNull, firstOrThrow } from '@/lib/supabase-relations'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { getNowTimestamp, isDoneVisit } from '@/lib/visit-time'
 
 interface VisitPageProps {
   params: Promise<{
@@ -378,6 +380,17 @@ export default async function VisitDetailsPage({ params }: VisitPageProps) {
               currentPizzeria={{ id: pizzeria.id, name: pizzeria.name, location: pizzeria.location, city: pizzeria.city }}
               initialPizzerias={initialPizzerias}
               canManage={canManageSchedule}
+            />
+            <EventShareActions
+              event={{
+                id: visit.id,
+                date: visit.date,
+                scheduledAt: visit.scheduled_at,
+                pizzeriaName: pizzeria.name,
+                address: pizzeria.location,
+                city: pizzeria.city,
+              }}
+              canAddToCalendar={!isDoneVisit(visit, getNowTimestamp())}
             />
           </div>
         </section>

@@ -51,6 +51,17 @@ function findMatchingPizzeria(pizzerias: ExistingPizzeria[], place: PlaceSuggest
   )
 }
 
+// When the place picked on Google is a plain address, Google returns the street
+// as its name ("Via Roma 12"). That is not a pizzeria name, so leave it empty.
+function suggestPizzeriaName(name: string, address: string) {
+  const normalizedName = normalizeKey(name)
+  const normalizedAddress = normalizeKey(address)
+  const isAddress =
+    normalizedName !== '' &&
+    (normalizedAddress === normalizedName || normalizedAddress.startsWith(`${normalizedName},`))
+  return isAddress ? '' : name.trim()
+}
+
 export default function EventLocationManager({ visitId, currentPizzeria, initialPizzerias, canManage }: EventLocationManagerProps) {
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<'existing' | 'new'>('existing')
@@ -61,6 +72,7 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
   const [searchResults, setSearchResults] = useState<PlaceSuggestion[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
   const [pickedPlace, setPickedPlace] = useState<PlaceSuggestion | null>(null)
+  const [placeName, setPlaceName] = useState('')
   const [geo, setGeo] = useState<{ latitude: number; longitude: number } | null>(null)
   const [geoLoading, setGeoLoading] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -106,6 +118,13 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
     setSearchResults([])
     setSearchLoading(false)
     setPickedPlace(null)
+    setPlaceName('')
+  }
+
+  const pickPlace = (place: PlaceSuggestion) => {
+    const existing = findMatchingPizzeria(pizzerias, place)
+    setPickedPlace(place)
+    setPlaceName(suggestPizzeriaName(existing?.name ?? place.name, existing?.location ?? place.address))
   }
 
   const enableGeolocation = async () => {
@@ -135,8 +154,33 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
       return null
     }
 
+    const name = placeName.trim()
+    if (!name) {
+      toast.warning('Inserisci il nome della pizzeria.')
+      return null
+    }
+
     const existing = findMatchingPizzeria(pizzerias, pickedPlace)
-    if (existing) return existing.id
+    if (existing) {
+      if (name === existing.name) return existing.id
+
+      // RLS lets only the pizzeria's creator rename it: for anyone else the
+      // update succeeds but returns no row.
+      const { data: renamed, error } = await supabase
+        .from('pizzerias')
+        .update({ name })
+        .eq('id', existing.id)
+        .select('id')
+        .maybeSingle<{ id: string }>()
+
+      if (error || !renamed) {
+        toast.error(error?.message ?? `Solo chi ha aggiunto "${existing.name}" può cambiarne il nome.`)
+        return null
+      }
+
+      setPizzerias((current) => current.map((pizzeria) => (pizzeria.id === existing.id ? { ...pizzeria, name } : pizzeria)))
+      return existing.id
+    }
 
     const {
       data: { user },
@@ -147,7 +191,7 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
     }
 
     const { data: created, error } = await createPizzeria(supabase, {
-      name: pickedPlace.name.trim(),
+      name,
       location: pickedPlace.address.trim(),
       city: pickedPlace.city.trim(),
       google_place_id: pickedPlace.id || null,
@@ -177,6 +221,11 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
 
     if (targetId === currentPizzeria.id) {
       setSaving(false)
+      if (mode === 'new' && placeName.trim() !== currentPizzeria.name) {
+        toast.success('Nome pizzeria aggiornato.')
+        window.location.reload()
+        return
+      }
       toast.info('Questa è già la location dell’evento.')
       return
     }
@@ -293,6 +342,7 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
                 onChange={(event) => {
                   setPlaceQuery(event.target.value)
                   setPickedPlace(null)
+                  setPlaceName('')
                   if (event.target.value.trim().length < 2) setSearchResults([])
                 }}
                 placeholder="Nome pizzeria e città"
@@ -307,7 +357,7 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
                       <button
                         key={place.id}
                         type="button"
-                        onClick={() => setPickedPlace(place)}
+                        onClick={() => pickPlace(place)}
                         className={`block w-full rounded-xl border px-3 py-2 text-left text-xs transition ${
                           isPicked
                             ? 'border-[var(--olive)] bg-[rgba(var(--olive-rgb),0.12)]'
@@ -325,8 +375,22 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
                   })}
                 </div>
               )}
+              {pickedPlace && (
+                <label className="block">
+                  <span className="label-text">Nome della pizzeria</span>
+                  <input
+                    value={placeName}
+                    onChange={(event) => setPlaceName(event.target.value)}
+                    placeholder="Es. Pizzeria da Mario"
+                    className="field-input"
+                    required
+                  />
+                </label>
+              )}
               {pickedPlace && findMatchingPizzeria(pizzerias, pickedPlace) && (
-                <p className="text-xs text-[var(--ink-soft)]">Questa pizzeria è già nel sistema: verrà riutilizzata.</p>
+                <p className="text-xs text-[var(--ink-soft)]">
+                  Questa pizzeria è già nel sistema: verrà riutilizzata. Se cambi il nome, cambia ovunque nell’app.
+                </p>
               )}
             </div>
           )}
