@@ -37,7 +37,7 @@ export default function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-20 z-[110] mx-auto flex max-w-md items-center gap-2 rounded-2xl border border-[var(--panel-border)] bg-[var(--surface-solid)] px-4 py-3 text-sm text-[var(--ink)] shadow-[0_10px_24px_rgba(var(--scrim-rgb),0.28)] md:bottom-6"
+      className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-[var(--panel-border)] bg-[var(--surface-solid)] px-4 py-3 text-sm text-[var(--ink)] shadow-[0_10px_24px_rgba(var(--scrim-rgb),0.28)]"
     >
       <span className="min-w-0 flex-1">Nuova versione disponibile</span>
       <Button onClick={() => window.location.reload()} variant="primary" className="shrink-0 px-3 py-1.5 text-xs" icon={<FiRefreshCw className="h-3.5 w-3.5" />}>

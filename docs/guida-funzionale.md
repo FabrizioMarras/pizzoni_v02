@@ -76,6 +76,8 @@ Per i dettagli tecnici, vedere `docs/documentazione-tecnica.md`.
 - Caricamento incrementale scorrendo la pagina.
 - Link al dettaglio di ogni evento.
 
+**Novita:** dopo un aggiornamento importante, all'apertura compare un riquadro con le novita. Si chiude con la X e non torna piu su quel dispositivo, fino all'aggiornamento successivo.
+
 **Avvisi votazione:** quando una votazione viene creata o chiusa, l'app propone di condividerla (WhatsApp, link, altre app); il pulsante "Condividi votazione" resta disponibile finche e aperta.
 
 **Turni:** se l'admin li attiva (Profilo → Turni), ogni mese una sola persona puo creare la votazione, oltre agli admin. In alto si vede a chi tocca. Se qualcuno salta il mese, il turno passa al successivo. L'admin riordina la lista trascinando i nomi o con le frecce: il primo ha il mese in corso, poi si scende di una persona al mese e si ricomincia. I nuovi membri vanno in fondo, chi viene rimosso esce dalla lista.

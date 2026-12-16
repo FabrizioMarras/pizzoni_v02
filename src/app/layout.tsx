@@ -4,6 +4,7 @@ import { ToastProvider } from '@/components/ui/ToastProvider'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 import MobileBottomNav from '@/components/MobileBottomNav'
 import UpdatePrompt from '@/components/UpdatePrompt'
+import WhatsNewBanner from '@/components/WhatsNewBanner'
 import './globals.css'
 
 const baseUrl =
@@ -39,7 +40,11 @@ export default function RootLayout({
           © {new Date().getFullYear()} FM Consulting
         </footer>
         <MobileBottomNav />
-        <UpdatePrompt />
+        {/* Above the bottom bar, below open modals. */}
+        <div className="pointer-events-none fixed inset-x-3 bottom-20 z-[90] mx-auto flex max-w-md flex-col gap-2 md:bottom-6">
+          <WhatsNewBanner />
+          <UpdatePrompt />
+        </div>
         {gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />

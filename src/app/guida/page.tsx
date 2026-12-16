@@ -1,4 +1,14 @@
+import type { ReactNode } from 'react'
 import Nav from '@/components/Nav'
+
+function GuideSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="glass-card space-y-3 p-6">
+      <h2 className="text-3xl">{title}</h2>
+      <div className="space-y-2 text-sm text-[var(--ink)]">{children}</div>
+    </section>
+  )
+}
 
 export default function GuidaPage() {
   return (
@@ -10,69 +20,65 @@ export default function GuidaPage() {
           <p className="page-subtitle mt-2">Come usare Pizzoni senza confusione, passo dopo passo.</p>
         </section>
 
-        <section className="glass-card space-y-3 p-6">
-          <h2 className="text-3xl">Flusso Consigliato</h2>
-          <div className="space-y-2 text-sm text-[var(--ink)]">
-            <p><strong>1. Eventi:</strong> apri o crea la votazione della prossima uscita. Se i turni sono attivi, la crea chi è di turno quel mese.</p>
-            <p><strong>2. Segna le tue date:</strong> apri il calendario e seleziona i giorni in cui sei libero.</p>
-            <p><strong>3. Finalizzazione:</strong> owner/admin chiude la votazione e seleziona la data più votata.</p>
-            <p><strong>4. Evento creato:</strong> l&apos;evento viene creato automaticamente in <strong>Eventi</strong>.</p>
-            <p><strong>5. Orario:</strong> owner/admin imposta data+ora prenotazione nel dettaglio evento.</p>
-            <p><strong>6. Serata completata:</strong> apri il dettaglio evento, aggiungi il tuo voto, note e foto.</p>
-          </div>
-        </section>
+        <GuideSection title="Dalla Votazione Alla Pizza">
+          <p><strong>1. Crea la votazione:</strong> in <strong>Eventi</strong> tocca <strong>Aggiungi</strong> e cerca la pizzeria. Se i turni sono attivi, la crea chi è di turno quel mese.</p>
+          <p><strong>2. Avvisa il gruppo:</strong> appena creata, puoi mandarla su WhatsApp. Più tardi c&apos;è sempre <strong>Condividi votazione</strong>.</p>
+          <p><strong>3. Segna le tue date:</strong> sul calendario scegli i giorni in cui sei libero. Vedi anche chi non ha ancora votato.</p>
+          <p><strong>4. Conferma la data:</strong> lo fa chi ha creato la votazione o un admin. L&apos;evento nasce da solo, con i partecipanti già inseriti.</p>
+          <p><strong>5. Orario:</strong> nel dettaglio dell&apos;evento, chi ha confermato la data o un admin imposta l&apos;ora della prenotazione.</p>
+          <p><strong>6. Dopo la pizza:</strong> apri l&apos;evento e aggiungi il tuo voto, note e foto.</p>
+        </GuideSection>
 
-        <section className="glass-card space-y-3 p-6">
-          <h2 className="text-3xl">Cosa Fare In Ogni Pagina</h2>
-          <div className="space-y-2 text-sm text-[var(--ink)]">
-            <p><strong>Classifica:</strong> vedi le migliori pizzerie in base ai voti medi.</p>
-            <p><strong>Pizzerie:</strong> inserisci un locale nel catalogo, filtra visitate/non visitate e apri Google Maps.</p>
-            <p><strong>Eventi:</strong> crea/vota una votazione, vedi prossimo evento e storico serate concluse.</p>
-            <p><strong>Dettaglio evento:</strong> partecipa, imposta orario (owner/admin), vota, aggiungi note, carica foto.</p>
-            <p><strong>Profilo:</strong> aggiorna nome/avatar; gli admin gestiscono gli inviti.</p>
-          </div>
-        </section>
+        <GuideSection title="Cosa Trovi In Ogni Pagina">
+          <p><strong>Classifica:</strong> il prossimo evento e le pizzerie ordinate per voto medio.</p>
+          <p><strong>Eventi:</strong> a chi tocca scegliere, la votazione aperta, il prossimo evento e tutte le serate passate.</p>
+          <p><strong>Dettaglio evento:</strong> partecipa, vota, aggiungi note e foto, <strong>condividi</strong> l&apos;evento e <strong>aggiungilo al calendario</strong>.</p>
+          <p><strong>Pizzerie:</strong> tutti i locali, visitati e da visitare. Puoi aggiungerne uno e aprirlo in Google Maps.</p>
+          <p><strong>Statistiche:</strong> i Pizzoni a confronto e i record del gruppo.</p>
+          <p><strong>Feedback:</strong> scrivi un&apos;idea o un problema. Quelli già realizzati sono sotto <strong>Fatti</strong>.</p>
+          <p><strong>Profilo:</strong> cambia il tuo nome e la tua foto.</p>
+        </GuideSection>
 
-        <section className="glass-card space-y-3 p-6">
-          <h2 className="text-3xl">Regole Immagini</h2>
-          <div className="space-y-2 text-sm text-[var(--ink)]">
-            <p><strong>Card pizzeria:</strong> priorità <strong>Google</strong> → foto della serata più recente → immagine custom → placeholder.</p>
-            <p><strong>Card evento:</strong> se esiste, usa la <strong>foto della serata</strong>; altrimenti usa la logica immagine pizzeria.</p>
-            <p><strong>Foto della serata:</strong> è una sola per evento. Cambiandola, si aggiorna subito la copertina dell&apos;evento.</p>
-            <p><strong>Eliminazione/sostituzione:</strong> i riferimenti DB vengono ripuliti/aggiornati automaticamente.</p>
-          </div>
-        </section>
+        <GuideSection title="Come Funziona Il Voto">
+          <p>Si dà <strong>un solo voto</strong> per serata, da 0 a 10, anche con i mezzi punti.</p>
+          <p>Può votare <strong>solo chi ha partecipato</strong>. Se c&apos;eri ma non puoi votare, tocca <strong>Partecipo</strong> nell&apos;evento.</p>
+          <p>Finché non tocchi <strong>Salva voto</strong> non viene salvato nulla. Chi non vota non cambia la media.</p>
+          <p>Puoi cambiare il tuo voto quando vuoi. I vecchi voti per categorie valgono con la loro media.</p>
+        </GuideSection>
 
-        <section className="glass-card space-y-3 p-6">
-          <h2 className="text-3xl">Identità Membri</h2>
-          <div className="space-y-2 text-sm text-[var(--ink)]">
-            <p>Se disponibile, viene mostrato l&apos;<strong>avatar</strong> del membro.</p>
-            <p>Se manca avatar, l&apos;app mostra un fallback automatico.</p>
-            <p>Alla login Google, se il nome profilo è vuoto, viene compilato automaticamente dai dati Google.</p>
-          </div>
-        </section>
+        <GuideSection title="Come Funzionano I Turni">
+          <p>Quando sono attivi, ogni mese tocca a una persona: solo lei può creare la votazione, oltre agli admin.</p>
+          <p>In alto nella pagina <strong>Eventi</strong> vedi a chi tocca ora e chi viene dopo.</p>
+          <p>Se qualcuno salta il suo mese, il turno passa al successivo. Finito il giro, si ricomincia.</p>
+        </GuideSection>
 
-        <section className="glass-card space-y-3 p-6">
-          <h2 className="text-3xl">Installare Pizzoni Sul Telefono</h2>
-          <div className="space-y-2 text-sm text-[var(--ink)]">
-            <p>Non è un file da scaricare né un&apos;app da cercare nello store: si aggiunge direttamente dal browser.</p>
-            <p><strong>Android (Chrome):</strong> apri Pizzoni, tocca il menu ⋮ in alto a destra e scegli <strong>&quot;Aggiungi a schermata Home&quot;</strong> (a volte compare anche un banner automatico).</p>
-            <p><strong>iPhone/iPad:</strong> funziona solo da <strong>Safari</strong> (non da Chrome). Apri Pizzoni, tocca l&apos;icona di condivisione (il quadrato con la freccia verso l&apos;alto) e scegli <strong>&quot;Aggiungi a Home&quot;</strong>.</p>
-            <p>Dopo l&apos;installazione trovi un&apos;icona sulla home come le altre app: si apre a schermo intero, senza barra del browser.</p>
-          </div>
-        </section>
+        <GuideSection title="Nome E Foto Delle Pizzerie">
+          <p>Nome e indirizzo arrivano da Google. Se per un indirizzo non c&apos;è un nome, <strong>scrivilo tu</strong>.</p>
+          <p>Il nome si può correggere dopo, con la matita in <strong>Pizzerie</strong> o con <strong>Modifica pizzeria</strong> nell&apos;evento. Può farlo un admin, chi ha aggiunto la pizzeria o chi ha creato l&apos;evento.</p>
+          <p>Scegliendo una <strong>foto della serata</strong>, quella diventa la copertina dell&apos;evento. Ce n&apos;è una sola per evento.</p>
+        </GuideSection>
 
-        <section className="glass-card space-y-3 p-6">
-          <h2 className="text-3xl">Domande Comuni</h2>
-          <div className="space-y-2 text-sm text-[var(--ink)]">
-            <p><strong>Se non ho votato la votazione?</strong> Nel dettaglio evento puoi cliccare <strong>Partecipo</strong>.</p>
-            <p><strong>Perché non posso votare un evento?</strong> Può votare solo chi è tra i partecipanti: se c&apos;eri, clicca <strong>Partecipo</strong>.</p>
-            <p><strong>Posso essere aggiunto manualmente?</strong> Si, un admin puo aggiungerti nei partecipanti.</p>
-            <p><strong>Come entro nell&apos;app?</strong> Accesso solo con Google e solo per email invitate.</p>
-            <p><strong>Posso avere più eventi futuri?</strong> Sì, il sistema lo permette.</p>
-            <p><strong>Ho sbagliato pizzeria nella votazione?</strong> Owner o admin possono cambiarla con il bottone <strong>Modifica pizzeria</strong> finché la votazione è aperta.</p>
-          </div>
-        </section>
+        <GuideSection title="Installare Pizzoni Sul Telefono">
+          <p>Non è un file da scaricare né un&apos;app da cercare nello store: si aggiunge direttamente dal browser.</p>
+          <p><strong>Android (Chrome):</strong> apri Pizzoni, tocca il menu ⋮ in alto a destra e scegli <strong>&quot;Aggiungi a schermata Home&quot;</strong> (a volte compare anche un banner automatico).</p>
+          <p><strong>iPhone/iPad:</strong> apri Pizzoni in <strong>Safari</strong>, tocca l&apos;icona di condivisione (il quadrato con la freccia verso l&apos;alto) e scegli <strong>&quot;Aggiungi a Home&quot;</strong>.</p>
+          <p><strong>Aggiornamenti:</strong> arrivano da soli. Se compare <strong>Nuova versione disponibile</strong>, tocca <strong>Aggiorna</strong>.</p>
+        </GuideSection>
+
+        <GuideSection title="Domande Comuni">
+          <p><strong>Non ho votato le date, posso venire lo stesso?</strong> Sì: apri l&apos;evento e tocca <strong>Partecipo</strong>. Può aggiungerti anche un admin.</p>
+          <p><strong>Perché non vedo il pulsante Aggiungi in Eventi?</strong> C&apos;è già una votazione aperta, oppure questo mese tocca a un&apos;altra persona.</p>
+          <p><strong>Ho sbagliato pizzeria?</strong> Chi ha creato la votazione o l&apos;evento, o un admin, può cambiarla con <strong>Modifica pizzeria</strong>.</p>
+          <p><strong>Come entra una persona nuova?</strong> Un admin la invita con la sua email Google, poi accede con Google.</p>
+        </GuideSection>
+
+        <GuideSection title="Per Gli Admin">
+          <p>Tutto si trova in <strong>Profilo</strong>:</p>
+          <p><strong>Membri:</strong> rimuovi chi non partecipa più. Perde l&apos;accesso, ma i suoi voti, foto e presenze restano. Per farlo tornare, invitalo di nuovo.</p>
+          <p><strong>Turni:</strong> metti le persone in ordine trascinandole o con le frecce, poi salva. Puoi cambiare l&apos;ordine quando vuoi.</p>
+          <p><strong>Inviti in attesa:</strong> invita con l&apos;email Google.</p>
+          <p>In <strong>Feedback</strong> puoi dare una priorità a ogni voce e segnarla come fatta.</p>
+        </GuideSection>
       </main>
     </div>
   )
