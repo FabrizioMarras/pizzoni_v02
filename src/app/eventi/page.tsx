@@ -1,10 +1,12 @@
 import Nav from '@/components/Nav'
 import NextEventCard, { type VisitRow } from '@/components/NextEventCard'
 import PlannerBoard from '@/components/PlannerBoard'
+import TurnBanner from '@/components/TurnBanner'
 import VisitsManager from '@/components/VisitsManager'
 import { fetchPlannerData } from '@/lib/data/event-votes-client'
 import { VISIT_EVENTS_PAGE_SELECT } from '@/lib/data/visit-queries'
 import type { EventAvailabilityVote, EventDateOption, EventVote, ExistingPizzeria, PollMember } from '@/lib/data/event-votes-client'
+import { fetchEventTurns, getCurrentTurnMonth, type EventTurn } from '@/lib/event-turns'
 import { getProfileMembershipFlags } from '@/lib/profile-flags'
 import { firstOrThrow } from '@/lib/supabase-relations'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
@@ -57,11 +59,13 @@ export default async function VisitsPage() {
   let availabilityVotes: EventAvailabilityVote[] = []
   let existingPizzerias: ExistingPizzeria[] = []
   let members: PollMember[] = []
+  let turns: EventTurn[] = []
 
   if (currentUserId) {
-    const [{ isAdmin: profileIsAdmin }, plannerData] = await Promise.all([
+    const [{ isAdmin: profileIsAdmin }, plannerData, turnRows] = await Promise.all([
       getProfileMembershipFlags(supabase, currentUserId),
       fetchPlannerData(supabase),
+      fetchEventTurns(supabase, 2),
     ])
 
     isAdmin = profileIsAdmin
@@ -70,7 +74,12 @@ export default async function VisitsPage() {
     availabilityVotes = plannerData.availabilityVotes
     existingPizzerias = plannerData.existingPizzerias
     members = plannerData.members
+    turns = turnRows
   }
+
+  const currentMonth = getCurrentTurnMonth()
+  const currentTurn = turns.find((turn) => turn.month === currentMonth)
+  const canCreatePoll = isAdmin || !currentTurn || currentTurn.user_id === currentUserId
 
   return (
     <div className="app-shell">
@@ -78,6 +87,7 @@ export default async function VisitsPage() {
       <main className="page-wrap space-y-6">
         <h1 className="page-title mb-1">Eventi</h1>
         <NextEventCard showCreateAction={false} visit={nextVisit} />
+        <TurnBanner turns={turns} members={members} userId={currentUserId} currentMonth={currentMonth} />
         <PlannerBoard
           userId={currentUserId}
           isAdmin={isAdmin}
@@ -88,7 +98,7 @@ export default async function VisitsPage() {
           initialMembers={members}
           hideClosedPolls
           hideCreateSection
-          showTopAddButton
+          showTopAddButton={canCreatePoll}
         />
         <VisitsManager visits={doneVisits} />
       </main>

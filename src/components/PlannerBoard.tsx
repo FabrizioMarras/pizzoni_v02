@@ -399,7 +399,12 @@ export default function PlannerBoard({
     setSubmitting(false)
 
     if (eventVoteError) {
-      toast.error(eventVoteError.message ?? 'Errore durante la creazione della votazione.')
+      // 42501: rejected by the RLS policy on turns.
+      toast.error(
+        eventVoteError.code === '42501'
+          ? 'Questo mese non è il tuo turno: può creare la votazione chi è di turno o un admin.'
+          : (eventVoteError.message ?? 'Errore durante la creazione della votazione.')
+      )
       return
     }
 

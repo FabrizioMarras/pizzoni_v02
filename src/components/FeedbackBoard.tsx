@@ -78,7 +78,7 @@ export default function FeedbackBoard({ initialFeedback, userId, isAdmin }: Feed
   const [feedback, setFeedback] = useState<Feedback[]>(initialFeedback)
   const [content, setContent] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('todo')
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingContent, setEditingContent] = useState('')
@@ -159,7 +159,10 @@ export default function FeedbackBoard({ initialFeedback, userId, isAdmin }: Feed
     if (error) {
       toast.error(error.message)
       setFeedback((current) => current.map((row) => (row.id === item.id ? { ...row, is_done: item.is_done } : row)))
+      return
     }
+    // The default view only shows open items, so say where it went.
+    toast.success(nextIsDone ? 'Fatto! Lo trovi in “Fatti”.' : 'Di nuovo tra quelli da fare.')
   }
 
   const setPriority = async (item: Feedback, priority: FeedbackPriority) => {

@@ -76,6 +76,8 @@ Per i dettagli tecnici, vedere `docs/documentazione-tecnica.md`.
 - Caricamento incrementale scorrendo la pagina.
 - Link al dettaglio di ogni evento.
 
+**Turni:** se l'admin li attiva (Profilo → Turni), ogni mese una sola persona puo creare la votazione, oltre agli admin. In alto si vede a chi tocca. Se qualcuno salta il mese, il turno passa al successivo. L'admin riordina la lista trascinando i nomi o con le frecce: il primo ha il mese in corso, poi si scende di una persona al mese e si ricomincia. I nuovi membri vanno in fondo, chi viene rimosso esce dalla lista.
+
 **Nota:** gli eventi non vengono creati manualmente. Vengono generati automaticamente quando una votazione viene finalizzata con una data vincente.
 
 ---
@@ -170,7 +172,7 @@ Il flusso di pianificazione e votazione-first: prima si vota la data, poi l'even
 ## 8. Feedback (`/feedback`)
 
 - Chiunque puo scrivere un feedback (un miglioramento da suggerire o qualcosa che non funziona) tramite un semplice campo di testo.
-- L'elenco mostra tutti i feedback di tutti i membri, con lo stato (fatto/da fare) sempre visibile.
+- L'elenco mostra tutti i feedback di tutti i membri, con lo stato (fatto/da fare) sempre visibile. La pagina si apre su quelli da fare; quelli fatti restano nel filtro "Fatti".
 - **Modifica testo:** solo l'autore puo modificare il proprio feedback.
 - **Stato e priorita:** solo un admin puo segnare un feedback come fatto e assegnargli una priorita (alta/media/bassa). Per gli altri membri questi campi sono di sola lettura.
 - **Eliminazione (solo admin):** un singolo feedback, una selezione di piu elementi, oppure l'intero elenco — sempre con una richiesta di conferma prima di procedere, perche l'azione e irreversibile.

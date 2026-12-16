@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { FiUserMinus, FiX } from 'react-icons/fi'
 import { supabase } from '@/lib/supabase'
 import Avatar from '@/components/ui/Avatar'
@@ -25,6 +26,7 @@ export default function MemberManager({ initialMembers, currentUserId }: MemberM
   const [target, setTarget] = useState<Member | null>(null)
   const [removing, setRemoving] = useState(false)
   const toast = useToast()
+  const router = useRouter()
 
   const targetLabel = target?.name ?? target?.email ?? 'questo membro'
 
@@ -42,6 +44,8 @@ export default function MemberManager({ initialMembers, currentUserId }: MemberM
     setMembers((current) => current.filter((member) => member.id !== target.id))
     setTarget(null)
     toast.success(`${targetLabel} non ha più accesso.`)
+    // The turns section below depends on the member list.
+    router.refresh()
   }
 
   return (

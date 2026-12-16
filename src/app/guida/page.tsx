@@ -13,7 +13,7 @@ export default function GuidaPage() {
         <section className="glass-card space-y-3 p-6">
           <h2 className="text-3xl">Flusso Consigliato</h2>
           <div className="space-y-2 text-sm text-[var(--ink)]">
-            <p><strong>1. Eventi:</strong> apri o crea la votazione della prossima uscita.</p>
+            <p><strong>1. Eventi:</strong> apri o crea la votazione della prossima uscita. Se i turni sono attivi, la crea chi è di turno quel mese.</p>
             <p><strong>2. Segna le tue date:</strong> apri il calendario e seleziona i giorni in cui sei libero.</p>
             <p><strong>3. Finalizzazione:</strong> owner/admin chiude la votazione e seleziona la data più votata.</p>
             <p><strong>4. Evento creato:</strong> l&apos;evento viene creato automaticamente in <strong>Eventi</strong>.</p>

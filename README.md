@@ -103,6 +103,7 @@ Migrazioni rilevanti per il flusso attuale:
 | `20261216150000_reviews_attendees_only.sql` | Solo i partecipanti possono votare un evento |
 | `20261216170000_rename_pizzeria.sql` | RPC per rinominare una pizzeria (e la votazione aperta collegata) |
 | `20261216180000_remove_member.sql` | Rimozione di un membro + dati del gruppo riservati ai membri attivi |
+| `20261216190000_event_turns.sql` | Turni mensili per creare la votazione |
 
 ### 4. Supabase Auth
 
