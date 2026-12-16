@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { FiX } from 'react-icons/fi'
 import Button from '@/components/ui/Button'
@@ -38,33 +38,63 @@ function markSeen() {
 }
 
 export default function WhatsNewBanner() {
+  const panelRef = useRef<HTMLDivElement>(null)
   // On the server it counts as seen, so it never flashes for who closed it.
   const seen = useSyncExternalStore(subscribe, isSeen, () => true)
   const pathname = usePathname()
 
-  if (seen || pathname === '/accedi' || pathname.startsWith('/auth/')) return null
+  const isOpen = !seen && pathname !== '/accedi' && !pathname.startsWith('/auth/')
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    panelRef.current?.focus()
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') markSeen()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [isOpen])
+
+  if (!isOpen) return null
 
   return (
-    <aside
-      aria-label="Novità di Pizzoni"
-      className="pointer-events-auto rounded-2xl border border-[var(--panel-border)] bg-[var(--surface-solid)] px-4 py-3 text-sm text-[var(--ink)] shadow-[0_10px_24px_rgba(var(--scrim-rgb),0.28)]"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p>
-          <span className="font-semibold">🍕 Novità</span>
-          <span className="ml-2 text-xs text-[var(--ink-soft)]">scorri per leggere tutto</span>
-        </p>
-        <Button onClick={markSeen} variant="unstyled" className="-mr-2 shrink-0 p-2 text-[var(--ink-soft)]" aria-label="Chiudi novità" icon={<FiX className="h-4 w-4" />} />
+    // Tapping outside does not close it: it opens only once, so a stray tap
+    // would make the news disappear for good.
+    <div className="fixed inset-0 z-[95] flex items-center justify-center bg-[rgba(var(--scrim-rgb),0.6)] p-4 backdrop-blur-md">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="novita-title"
+        tabIndex={-1}
+        className="flex max-h-[min(78vh,640px)] w-full max-w-md flex-col rounded-2xl border border-[var(--panel-border)] bg-[var(--surface-solid)] text-[var(--ink)] shadow-[0_18px_42px_rgba(var(--scrim-rgb),0.45)] outline-none"
+      >
+        <div className="flex items-start justify-between gap-3 px-6 pt-5 pb-3">
+          <div>
+            <h2 id="novita-title" className="text-3xl">
+              🍕 Novità
+            </h2>
+            <p className="mt-1 text-sm text-[var(--ink-soft)]">Scorri per leggere tutto.</p>
+          </div>
+          <Button onClick={markSeen} variant="secondary" className="shrink-0 p-2.5" aria-label="Chiudi novità" icon={<FiX className="h-5 w-5" />} />
+        </div>
+        {/* Focusable, so it can also be scrolled from the keyboard. */}
+        <ul tabIndex={0} aria-label="Elenco novità" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain border-t border-[var(--panel-border)] px-6 py-4">
+          {WHATS_NEW.items.map((item) => (
+            <li key={item.title}>
+              <p className="font-semibold">{item.title}</p>
+              <p className="text-sm leading-snug text-[var(--ink-soft)]">{item.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
-      {/* Focusable, so it can also be scrolled from the keyboard. */}
-      <ul tabIndex={0} aria-label="Elenco novità" className="mt-1 max-h-[38vh] space-y-2.5 overflow-y-auto overscroll-contain pr-1 pb-2">
-        {WHATS_NEW.items.map((item) => (
-          <li key={item.title}>
-            <p className="font-semibold">{item.title}</p>
-            <p className="text-[13px] leading-snug text-[var(--ink-soft)]">{item.text}</p>
-          </li>
-        ))}
-      </ul>
-    </aside>
+    </div>
   )
 }

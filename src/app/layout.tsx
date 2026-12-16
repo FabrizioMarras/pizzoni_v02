@@ -40,9 +40,9 @@ export default function RootLayout({
           © {new Date().getFullYear()} FM Consulting
         </footer>
         <MobileBottomNav />
+        <WhatsNewBanner />
         {/* Above the bottom bar, below open modals. */}
         <div className="pointer-events-none fixed inset-x-3 bottom-20 z-[90] mx-auto flex max-w-md flex-col gap-2 md:bottom-6">
-          <WhatsNewBanner />
           <UpdatePrompt />
         </div>
         {gaId && (
