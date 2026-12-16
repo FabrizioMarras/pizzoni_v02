@@ -16,6 +16,7 @@ export interface PizzeriaRow {
   name: string
   location: string
   city: string
+  created_by: string | null
   google_maps_uri: string | null
   google_photo_name: string | null
   custom_image_url: string | null
@@ -27,6 +28,7 @@ export interface Pizzeria {
   name: string
   location: string
   city: string
+  created_by: string | null
   google_maps_uri: string | null
   google_photo_name: string | null
   custom_image_url: string | null

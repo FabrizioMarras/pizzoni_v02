@@ -1,8 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FiCheck, FiEdit2, FiExternalLink, FiMapPin, FiNavigation, FiPlus, FiTrash2, FiX } from 'react-icons/fi'
+import { FiCheck, FiEdit2, FiExternalLink, FiMapPin, FiNavigation, FiPlus, FiTrash2, FiX, FiRotateCcw } from 'react-icons/fi'
 import { formatDateLabel } from '@/lib/date-format'
+import { renamePizzeria } from '@/lib/data/pizzeria-rename'
+import { suggestPizzeriaName } from '@/lib/pizzeria-name'
 import { supabase } from '@/lib/supabase'
 import {
   cancelAgendaPoll,
@@ -120,7 +122,7 @@ export default function PlannerBoard({
   }, [loadData])
 
   useEffect(() => {
-    if (!eventVoteModalOpen || selectedPizzeriaId) return
+    if (!eventVoteModalOpen || selectedPizzeriaId || googlePlaceId) return
 
     const query = [pizzeriaName.trim(), city.trim()].filter(Boolean).join(' ')
     if (query.length < 2) {
@@ -145,7 +147,7 @@ export default function PlannerBoard({
     }, 300)
 
     return () => window.clearTimeout(timeout)
-  }, [eventVoteModalOpen, selectedPizzeriaId, pizzeriaName, city, geo, toast])
+  }, [eventVoteModalOpen, selectedPizzeriaId, googlePlaceId, pizzeriaName, city, geo, toast])
 
   const openEventVote = useMemo(() => eventVotes.find((poll) => poll.status === 'open') ?? null, [eventVotes])
   const closedEventVotes = useMemo(() => eventVotes.filter((poll) => poll.status === 'closed'), [eventVotes])
@@ -207,7 +209,7 @@ export default function PlannerBoard({
   }
 
   const pickPlace = (place: PlaceSuggestion) => {
-    setPizzeriaName(place.name)
+    setPizzeriaName(suggestPizzeriaName(place.name, place.address))
     setLocation(place.address)
     setCity(place.city)
     setGooglePlaceId(place.id)
@@ -220,13 +222,22 @@ export default function PlannerBoard({
 
   const onNameChange = (value: string) => {
     setPizzeriaName(value)
+    // Once a pizzeria or a Google place is picked, the name can be edited
+    // without losing it.
+    if (selectedPizzeriaId || googlePlaceId) return
+    setSearchResults([])
+    setSearchLoading(false)
+  }
+
+  const clearPickedPlace = () => {
+    setPizzeriaName('')
+    setLocation('')
+    setCity('')
     setGooglePlaceId('')
     setGoogleMapsUri('')
     setGooglePhotoName('')
     setLatitude(null)
     setLongitude(null)
-    setSearchResults([])
-    setSearchLoading(false)
   }
 
   const onCityChange = (value: string) => {
@@ -290,6 +301,17 @@ export default function PlannerBoard({
     let ensuredPizzeria: ExistingPizzeria | null = null
     if (selectedPizzeriaId) {
       ensuredPizzeria = existingPizzerias.find((pizzeria) => pizzeria.id === selectedPizzeriaId) ?? null
+
+      if (ensuredPizzeria && normalizedName !== ensuredPizzeria.name) {
+        const renameError = await renamePizzeria(supabase, ensuredPizzeria.id, normalizedName)
+        if (renameError) {
+          toast.error(renameError)
+          return null
+        }
+        const renamed: ExistingPizzeria = { ...ensuredPizzeria, name: normalizedName }
+        ensuredPizzeria = renamed
+        setExistingPizzerias((current) => current.map((pizzeria) => (pizzeria.id === renamed.id ? renamed : pizzeria)))
+      }
     }
 
     if (!ensuredPizzeria) {
@@ -483,7 +505,10 @@ export default function PlannerBoard({
             </select>
           </div>
 
-          <input value={pizzeriaName} onChange={(event) => onNameChange(event.target.value)} placeholder="Nome pizzeria" className="field-input" required />
+          <input value={pizzeriaName} onChange={(event) => onNameChange(event.target.value)} placeholder={selectedPizzeriaId || googlePlaceId ? 'Scrivi il nome della pizzeria' : 'Nome o indirizzo'} className="field-input" required />
+          {selectedPizzeriaId && (
+            <p className="text-xs text-[var(--ink-soft)]">Se cambi il nome, il nuovo nome si vedrà ovunque nell’app.</p>
+          )}
           {!selectedPizzeriaId && (
             <div className="space-y-2 rounded-xl bg-[var(--surface-soft)] p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -498,6 +523,17 @@ export default function PlannerBoard({
                 >
                   {geoLoading ? 'Attivo...' : geo ? 'Geolocalizzazione attiva' : 'Usa la mia posizione'}
                 </Button>
+                {googlePlaceId && (
+                <Button
+                  type="button"
+                  onClick={clearPickedPlace}
+                  variant="secondary"
+                  className="px-3 py-1 text-xs"
+                  icon={<FiRotateCcw className="h-3.5 w-3.5" />}
+                >
+                  Cerca un altro posto
+                </Button>
+              )}
               </div>
               {searchLoading && <p className="text-xs text-[var(--ink-soft)]">Ricerca in corso...</p>}
               {!searchLoading && searchResults.length > 0 && (
@@ -519,8 +555,8 @@ export default function PlannerBoard({
               )}
             </div>
           )}
-          <input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Indirizzo" className="field-input" required />
-          <input value={city} onChange={(event) => onCityChange(event.target.value)} placeholder="Città" className="field-input" required />
+          <input value={location} onChange={(event) => setLocation(event.target.value)} readOnly={Boolean(selectedPizzeriaId)} placeholder="Indirizzo" className="field-input" required />
+          <input value={city} onChange={(event) => onCityChange(event.target.value)} readOnly={Boolean(selectedPizzeriaId)} placeholder="Città" className="field-input" required />
           <textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Note (opzionale)" className="field-input min-h-[80px]" />
 
           {!isEditingPizzeria && (

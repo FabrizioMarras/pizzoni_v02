@@ -28,6 +28,7 @@ export function mapRowsToPizzerias(rows: PizzeriaRow[], options: MapOptions = {}
       name: row.name,
       location: row.location,
       city: row.city,
+      created_by: row.created_by,
       google_maps_uri: row.google_maps_uri,
       google_photo_name: row.google_photo_name,
       custom_image_url: row.custom_image_url,

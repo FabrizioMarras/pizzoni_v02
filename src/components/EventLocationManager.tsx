@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { FiCheck, FiEdit2, FiList, FiMapPin, FiNavigation, FiSearch } from 'react-icons/fi'
+import { FiCheck, FiEdit2, FiMapPin, FiNavigation, FiRotateCcw } from 'react-icons/fi'
 import { createPizzeria, type ExistingPizzeria } from '@/lib/data/event-votes-client'
+import { renamePizzeria } from '@/lib/data/pizzeria-rename'
+import { normalizeKey, suggestPizzeriaName } from '@/lib/pizzeria-name'
 import { supabase } from '@/lib/supabase'
 import { getCurrentPosition, searchPlaces, type PlaceSuggestion } from '@/lib/places'
 import Button from '@/components/ui/Button'
 import Modal from '@/components/ui/Modal'
-import SearchBar from '@/components/ui/SearchBar'
 import { useToast } from '@/components/ui/ToastProvider'
 
 interface CurrentPizzeria {
@@ -24,9 +25,10 @@ interface EventLocationManagerProps {
   canManage: boolean
 }
 
-function normalizeKey(value: string) {
-  return value.trim().toLocaleLowerCase('it-IT').replace(/\s+/g, ' ')
-}
+// What will be saved: a pizzeria already in the app, or a new place from Google.
+type Selection = { kind: 'existing'; pizzeria: CurrentPizzeria } | { kind: 'google'; place: PlaceSuggestion }
+
+const MAX_EXISTING_RESULTS = 4
 
 function findMatchingPizzeria(pizzerias: ExistingPizzeria[], place: PlaceSuggestion) {
   if (place.id) {
@@ -51,87 +53,96 @@ function findMatchingPizzeria(pizzerias: ExistingPizzeria[], place: PlaceSuggest
   )
 }
 
-// When the place picked on Google is a plain address, Google returns the street
-// as its name ("Via Roma 12"). That is not a pizzeria name, so leave it empty.
-function suggestPizzeriaName(name: string, address: string) {
-  const normalizedName = normalizeKey(name)
-  const normalizedAddress = normalizeKey(address)
-  const isAddress =
-    normalizedName !== '' &&
-    (normalizedAddress === normalizedName || normalizedAddress.startsWith(`${normalizedName},`))
-  return isAddress ? '' : name.trim()
-}
+const resultClass =
+  'block w-full rounded-xl border border-[var(--panel-border)] bg-[var(--surface-solid)] px-3 py-2 text-left text-sm'
 
 export default function EventLocationManager({ visitId, currentPizzeria, initialPizzerias, canManage }: EventLocationManagerProps) {
   const [open, setOpen] = useState(false)
-  const [mode, setMode] = useState<'existing' | 'new'>('existing')
-  const [pizzerias, setPizzerias] = useState<ExistingPizzeria[]>(initialPizzerias)
-  const [listSearch, setListSearch] = useState('')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [placeQuery, setPlaceQuery] = useState('')
-  const [searchResults, setSearchResults] = useState<PlaceSuggestion[]>([])
+  const [selection, setSelection] = useState<Selection>({ kind: 'existing', pizzeria: currentPizzeria })
+  const [name, setName] = useState(currentPizzeria.name)
+  const [query, setQuery] = useState('')
+  const [googleResults, setGoogleResults] = useState<PlaceSuggestion[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
-  const [pickedPlace, setPickedPlace] = useState<PlaceSuggestion | null>(null)
-  const [placeName, setPlaceName] = useState('')
   const [geo, setGeo] = useState<{ latitude: number; longitude: number } | null>(null)
   const [geoLoading, setGeoLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const toast = useToast()
 
   useEffect(() => {
-    if (!open || mode !== 'new') return
+    const trimmed = query.trim()
+    if (!open || trimmed.length < 2) return
 
-    const query = placeQuery.trim()
-    if (query.length < 2) {
-      return
-    }
-
+    let cancelled = false
     const timeout = window.setTimeout(() => {
       setSearchLoading(true)
-      void searchPlaces({ query, latitude: geo?.latitude, longitude: geo?.longitude })
-        .then((results) => setSearchResults(results))
-        .catch((error: unknown) => {
-          toast.error(error instanceof Error ? error.message : 'Ricerca Google non disponibile.')
-          setSearchResults([])
+      void searchPlaces({ query: trimmed, latitude: geo?.latitude, longitude: geo?.longitude })
+        .then((results) => {
+          if (!cancelled) setGoogleResults(results)
         })
-        .finally(() => setSearchLoading(false))
+        .catch((error: unknown) => {
+          if (cancelled) return
+          toast.error(error instanceof Error ? error.message : 'Ricerca Google non disponibile.')
+          setGoogleResults([])
+        })
+        .finally(() => {
+          if (!cancelled) setSearchLoading(false)
+        })
     }, 300)
 
-    return () => window.clearTimeout(timeout)
-  }, [open, mode, placeQuery, geo, toast])
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [open, query, geo, toast])
 
-  const filteredPizzerias = useMemo(() => {
-    const query = normalizeKey(listSearch)
-    return pizzerias.filter((pizzeria) => {
-      if (!query) return true
-      return normalizeKey(`${pizzeria.name} ${pizzeria.city} ${pizzeria.location}`).includes(query)
-    })
-  }, [listSearch, pizzerias])
+  const existingResults = useMemo(() => {
+    const key = normalizeKey(query)
+    if (key.length < 2) return []
+    return initialPizzerias
+      .filter((pizzeria) => normalizeKey(`${pizzeria.name} ${pizzeria.city} ${pizzeria.location}`).includes(key))
+      .slice(0, MAX_EXISTING_RESULTS)
+  }, [initialPizzerias, query])
 
   if (!canManage) return null
 
-  const closeModal = () => {
-    setOpen(false)
-    setListSearch('')
-    setSelectedId(null)
-    setPlaceQuery('')
-    setSearchResults([])
+  const clearSearch = () => {
+    setQuery('')
+    setGoogleResults([])
     setSearchLoading(false)
-    setPickedPlace(null)
-    setPlaceName('')
   }
 
-  const pickPlace = (place: PlaceSuggestion) => {
-    const existing = findMatchingPizzeria(pizzerias, place)
-    setPickedPlace(place)
-    setPlaceName(suggestPizzeriaName(existing?.name ?? place.name, existing?.location ?? place.address))
+  const selectExisting = (pizzeria: CurrentPizzeria) => {
+    setSelection({ kind: 'existing', pizzeria })
+    setName(suggestPizzeriaName(pizzeria.name, pizzeria.location))
+    clearSearch()
+  }
+
+  const selectGooglePlace = (place: PlaceSuggestion) => {
+    const existing = findMatchingPizzeria(initialPizzerias, place)
+    if (existing) {
+      selectExisting(existing)
+      return
+    }
+    setSelection({ kind: 'google', place })
+    setName(suggestPizzeriaName(place.name, place.address))
+    clearSearch()
+  }
+
+  const resetToCurrent = () => {
+    setSelection({ kind: 'existing', pizzeria: currentPizzeria })
+    setName(currentPizzeria.name)
+    clearSearch()
+  }
+
+  const closeModal = () => {
+    setOpen(false)
+    resetToCurrent()
   }
 
   const enableGeolocation = async () => {
     setGeoLoading(true)
     try {
-      const current = await getCurrentPosition()
-      setGeo(current)
+      setGeo(await getCurrentPosition())
       toast.success('Geolocalizzazione attiva: risultati ordinati vicino a te.')
     } catch (error) {
       toast.warning(error instanceof Error ? error.message : 'Geolocalizzazione non disponibile.')
@@ -140,46 +151,23 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
     }
   }
 
-  const resolveTargetPizzeriaId = async (): Promise<string | null> => {
-    if (mode === 'existing') {
-      if (!selectedId) {
-        toast.warning('Seleziona una pizzeria dalla lista.')
-        return null
+  const address = selection.kind === 'existing' ? selection.pizzeria.location : selection.place.address
+  const isCurrent = selection.kind === 'existing' && selection.pizzeria.id === currentPizzeria.id
+  const trimmedName = name.trim()
+  const isRename = selection.kind === 'existing' && trimmedName !== selection.pizzeria.name
+  const hasChanges = !isCurrent || isRename
+
+  // Returns the id of the pizzeria to use, or null after showing an error.
+  const resolvePizzeriaId = async (): Promise<string | null> => {
+    if (selection.kind === 'existing') {
+      if (isRename) {
+        const renameError = await renamePizzeria(supabase, selection.pizzeria.id, trimmedName)
+        if (renameError) {
+          toast.error(renameError)
+          return null
+        }
       }
-      return selectedId
-    }
-
-    if (!pickedPlace) {
-      toast.warning('Cerca e seleziona una pizzeria su Google.')
-      return null
-    }
-
-    const name = placeName.trim()
-    if (!name) {
-      toast.warning('Inserisci il nome della pizzeria.')
-      return null
-    }
-
-    const existing = findMatchingPizzeria(pizzerias, pickedPlace)
-    if (existing) {
-      if (name === existing.name) return existing.id
-
-      // RLS lets only the pizzeria's creator rename it: for anyone else the
-      // update succeeds but returns no row.
-      const { data: renamed, error } = await supabase
-        .from('pizzerias')
-        .update({ name })
-        .eq('id', existing.id)
-        .select('id')
-        .maybeSingle<{ id: string }>()
-
-      if (error || !renamed) {
-        toast.error(error?.message ?? `Solo chi ha aggiunto "${existing.name}" può cambiarne il nome.`)
-        return null
-      }
-
-      setPizzerias((current) => current.map((pizzeria) => (pizzeria.id === existing.id ? { ...pizzeria, name } : pizzeria)))
-      return existing.id
+      return selection.pizzeria.id
     }
 
     const {
@@ -190,15 +178,16 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
       return null
     }
 
+    const { place } = selection
     const { data: created, error } = await createPizzeria(supabase, {
-      name,
-      location: pickedPlace.address.trim(),
-      city: pickedPlace.city.trim(),
-      google_place_id: pickedPlace.id || null,
-      google_maps_uri: pickedPlace.mapsUri || null,
-      google_photo_name: pickedPlace.photoName || null,
-      latitude: pickedPlace.latitude,
-      longitude: pickedPlace.longitude,
+      name: trimmedName,
+      location: place.address.trim(),
+      city: place.city.trim(),
+      google_place_id: place.id || null,
+      google_maps_uri: place.mapsUri || null,
+      google_photo_name: place.photoName || null,
+      latitude: place.latitude,
+      longitude: place.longitude,
       created_by: user.id,
     })
 
@@ -206,41 +195,37 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
       toast.error(error?.message ?? 'Impossibile creare la pizzeria.')
       return null
     }
-
-    setPizzerias((current) => [...current, created])
     return created.id
   }
 
-  const saveLocation = async () => {
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!trimmedName || !hasChanges) return
+
     setSaving(true)
-    const targetId = await resolveTargetPizzeriaId()
+    const targetId = await resolvePizzeriaId()
     if (!targetId) {
       setSaving(false)
       return
     }
 
-    if (targetId === currentPizzeria.id) {
-      setSaving(false)
-      if (mode === 'new' && placeName.trim() !== currentPizzeria.name) {
-        toast.success('Nome pizzeria aggiornato.')
-        window.location.reload()
+    if (targetId !== currentPizzeria.id) {
+      const { error } = await supabase.from('visits').update({ pizzeria_id: targetId }).eq('id', visitId)
+      if (error) {
+        setSaving(false)
+        toast.error(error.message)
         return
       }
-      toast.info('Questa è già la location dell’evento.')
-      return
     }
 
-    const { error } = await supabase.from('visits').update({ pizzeria_id: targetId }).eq('id', visitId)
-    setSaving(false)
-
-    if (error) {
-      toast.error(error.message)
-      return
-    }
-
-    toast.success('Location evento aggiornata.')
     window.location.reload()
   }
+
+  const isSearching = query.trim().length >= 2
+  const newGoogleResults = googleResults.filter((place) => {
+    const match = findMatchingPizzeria(initialPizzerias, place)
+    return !match || !existingResults.some((pizzeria) => pizzeria.id === match.id)
+  })
 
   return (
     <>
@@ -251,163 +236,114 @@ export default function EventLocationManager({ visitId, currentPizzeria, initial
         className="px-4 py-2 text-sm"
         icon={<FiEdit2 className="h-4 w-4" />}
       >
-        Modifica luogo
+        Modifica pizzeria
       </Button>
 
-      <Modal open={open} onClose={closeModal} title="Modifica luogo evento">
-        <div className="space-y-4">
-          <p className="text-sm text-[var(--ink-soft)]">
-            Location attuale: <span className="font-semibold text-[var(--ink)]">{currentPizzeria.name}</span> · {currentPizzeria.city}
-          </p>
-
-          <div className="flex flex-wrap gap-2 text-xs">
-            <Button
-              type="button"
-              onClick={() => setMode('existing')}
-              variant={mode === 'existing' ? 'primary' : 'secondary'}
-              className="px-3 py-1.5"
-              icon={<FiList className="h-3.5 w-3.5" />}
-            >
-              Pizzerie esistenti
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setMode('new')}
-              variant={mode === 'new' ? 'primary' : 'secondary'}
-              className="px-3 py-1.5"
-              icon={<FiSearch className="h-3.5 w-3.5" />}
-            >
-              Cerca nuova (Google)
-            </Button>
+      <Modal open={open} onClose={closeModal} title="Modifica pizzeria">
+        <form onSubmit={save} className="space-y-5">
+          <div className="space-y-3">
+            <label className="block">
+              <span className="label-text">Nome</span>
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Scrivi il nome della pizzeria"
+                className="field-input"
+                required
+              />
+            </label>
+            {!trimmedName && (
+              <p className="text-xs text-[var(--terracotta)]">Per questo indirizzo non c’è un nome: scrivilo tu.</p>
+            )}
+            <div>
+              <span className="label-text">Indirizzo</span>
+              <p className="flex items-start gap-2 text-sm text-[var(--ink)]">
+                <FiMapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-soft)]" />
+                {address}
+              </p>
+            </div>
+            {!isCurrent && (
+              <Button
+                type="button"
+                onClick={resetToCurrent}
+                variant="secondary"
+                className="px-3 py-1.5 text-xs"
+                icon={<FiRotateCcw className="h-3.5 w-3.5" />}
+              >
+                Torna a {currentPizzeria.name}
+              </Button>
+            )}
+            {isRename && trimmedName && (
+              <p className="text-xs text-[var(--ink-soft)]">Il nuovo nome si vedrà ovunque nell’app.</p>
+            )}
           </div>
 
-          {mode === 'existing' && (
-            <div className="space-y-3">
-              <SearchBar
-                value={listSearch}
-                onChange={setListSearch}
-                ariaLabel="Cerca pizzeria"
-                placeholder="Cerca per nome, città o indirizzo"
-                resultCount={filteredPizzerias.length}
-                totalCount={pizzerias.length}
-              />
-              <div className="max-h-72 space-y-2 overflow-auto pr-1">
-                {filteredPizzerias.length === 0 && (
-                  <p className="page-subtitle">Nessuna pizzeria corrisponde alla ricerca.</p>
-                )}
-                {filteredPizzerias.map((pizzeria) => {
-                  const isSelected = selectedId === pizzeria.id
-                  const isCurrent = currentPizzeria.id === pizzeria.id
-                  return (
-                    <button
-                      key={pizzeria.id}
-                      type="button"
-                      onClick={() => setSelectedId(pizzeria.id)}
-                      className={`block w-full rounded-xl border px-3 py-2 text-left text-sm transition ${
-                        isSelected
-                          ? 'border-[var(--olive)] bg-[rgba(var(--olive-rgb),0.12)]'
-                          : 'border-[var(--panel-border)] bg-[var(--surface-solid)]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[var(--ink)]">{pizzeria.name}</span>
-                        {isCurrent && <span className="text-xs text-[var(--ink-soft)]">Attuale</span>}
-                        {isSelected && <FiCheck className="h-4 w-4 text-[var(--olive)]" />}
-                      </div>
-                      <div className="text-[var(--ink-soft)]">{pizzeria.city} · {pizzeria.location}</div>
-                    </button>
-                  )
-                })}
-              </div>
+          <div className="space-y-2 rounded-xl bg-[var(--surface-soft)] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-[var(--ink)]">Cambia posto</span>
+              <Button
+                type="button"
+                onClick={() => void enableGeolocation()}
+                disabled={geoLoading}
+                variant="secondary"
+                className="px-3 py-1 text-xs"
+                icon={<FiNavigation className="h-3.5 w-3.5" />}
+              >
+                {geoLoading ? 'Attivo...' : geo ? 'Posizione attiva' : 'Vicino a me'}
+              </Button>
             </div>
-          )}
-
-          {mode === 'new' && (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-[var(--ink-soft)]">Cerca su Google Maps e crea la pizzeria se non esiste.</p>
-                <Button
-                  type="button"
-                  onClick={() => void enableGeolocation()}
-                  disabled={geoLoading}
-                  variant="secondary"
-                  className="px-3 py-1 text-xs"
-                  icon={<FiNavigation className="h-3.5 w-3.5" />}
-                >
-                  {geoLoading ? 'Attivo...' : geo ? 'Geolocalizzazione attiva' : 'Usa la mia posizione'}
-                </Button>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                if (event.target.value.trim().length < 2) setGoogleResults([])
+              }}
+              // Enter would submit the form with the previous pizzeria.
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.preventDefault()
+              }}
+              placeholder="Cerca per nome o indirizzo"
+              aria-label="Cerca un’altra pizzeria"
+              className="field-input"
+            />
+            {isSearching && (
+              <div className="max-h-72 space-y-2 overflow-auto">
+                {existingResults.map((pizzeria) => (
+                  <button key={pizzeria.id} type="button" onClick={() => selectExisting(pizzeria)} className={resultClass}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--ink)]">{pizzeria.name}</span>
+                      <span className="shrink-0 text-xs text-[var(--olive)]">Già in Pizzoni</span>
+                    </div>
+                    <div className="text-xs text-[var(--ink-soft)]">{pizzeria.location}</div>
+                  </button>
+                ))}
+                {newGoogleResults.map((place) => (
+                  <button key={place.id} type="button" onClick={() => selectGooglePlace(place)} className={resultClass}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--ink)]">{place.name}</span>
+                      <span className="shrink-0 text-xs text-[var(--ink-soft)]">Google</span>
+                    </div>
+                    <div className="text-xs text-[var(--ink-soft)]">{place.address}</div>
+                  </button>
+                ))}
+                {searchLoading && <p className="text-xs text-[var(--ink-soft)]">Ricerca in corso...</p>}
               </div>
-              <input
-                value={placeQuery}
-                onChange={(event) => {
-                  setPlaceQuery(event.target.value)
-                  setPickedPlace(null)
-                  setPlaceName('')
-                  if (event.target.value.trim().length < 2) setSearchResults([])
-                }}
-                placeholder="Nome pizzeria e città"
-                className="field-input"
-              />
-              {searchLoading && <p className="text-xs text-[var(--ink-soft)]">Ricerca in corso...</p>}
-              {!searchLoading && searchResults.length > 0 && (
-                <div className="max-h-60 space-y-2 overflow-auto pr-1">
-                  {searchResults.map((place) => {
-                    const isPicked = pickedPlace?.id === place.id
-                    return (
-                      <button
-                        key={place.id}
-                        type="button"
-                        onClick={() => pickPlace(place)}
-                        className={`block w-full rounded-xl border px-3 py-2 text-left text-xs transition ${
-                          isPicked
-                            ? 'border-[var(--olive)] bg-[rgba(var(--olive-rgb),0.12)]'
-                            : 'border-[var(--panel-border)] bg-[var(--surface-solid)]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 font-semibold text-[var(--ink)]">
-                          <FiMapPin className="h-3.5 w-3.5" />
-                          {place.name}
-                          {isPicked && <FiCheck className="ml-auto h-4 w-4 text-[var(--olive)]" />}
-                        </div>
-                        <div className="text-[var(--ink-soft)]">{place.city} · {place.address}</div>
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-              {pickedPlace && (
-                <label className="block">
-                  <span className="label-text">Nome della pizzeria</span>
-                  <input
-                    value={placeName}
-                    onChange={(event) => setPlaceName(event.target.value)}
-                    placeholder="Es. Pizzeria da Mario"
-                    className="field-input"
-                    required
-                  />
-                </label>
-              )}
-              {pickedPlace && findMatchingPizzeria(pizzerias, pickedPlace) && (
-                <p className="text-xs text-[var(--ink-soft)]">
-                  Questa pizzeria è già nel sistema: verrà riutilizzata. Se cambi il nome, cambia ovunque nell’app.
-                </p>
-              )}
-            </div>
-          )}
+            )}
+          </div>
 
           <div className="flex justify-end">
             <Button
-              type="button"
-              onClick={() => void saveLocation()}
-              disabled={saving}
+              type="submit"
+              disabled={saving || !trimmedName || !hasChanges}
               variant="primary"
               className="px-4 py-2 text-sm"
               icon={<FiCheck className="h-4 w-4" />}
             >
-              {saving ? 'Salvataggio...' : 'Salva luogo'}
+              {saving ? 'Salvataggio...' : 'Salva'}
             </Button>
           </div>
-        </div>
+        </form>
       </Modal>
     </>
   )

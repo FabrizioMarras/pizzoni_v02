@@ -2,9 +2,11 @@
 
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FiCheck, FiEye, FiEyeOff, FiImage, FiList, FiMapPin, FiNavigation, FiPlus } from 'react-icons/fi'
+import { FiCheck, FiEdit2, FiEye, FiEyeOff, FiImage, FiList, FiMapPin, FiNavigation, FiPlus, FiRotateCcw } from 'react-icons/fi'
 import { mapRowsToPizzerias } from '@/lib/data/pizzeria-mapper'
 import { PIZZERIA_WITH_VISITS_SELECT } from '@/lib/data/pizzeria-queries'
+import { renamePizzeria } from '@/lib/data/pizzeria-rename'
+import { suggestPizzeriaName } from '@/lib/pizzeria-name'
 import { supabase } from '@/lib/supabase'
 import { getPizzeriaImageSrc } from '@/lib/pizzeria-image'
 import type { Pizzeria, PizzeriaRow } from '@/lib/types/pizzeria'
@@ -19,6 +21,8 @@ import { useToast } from '@/components/ui/ToastProvider'
 
 interface PizzeriaManagerProps {
   initialPizzerias: Pizzeria[]
+  userId: string
+  isAdmin: boolean
 }
 
 const PIZZERIA_BATCH_SIZE = 9
@@ -43,7 +47,7 @@ function findDuplicatePizzeria(pizzerias: Pizzeria[], nextName: string, nextCity
   )) ?? null
 }
 
-export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerProps) {
+export default function PizzeriaManager({ initialPizzerias, userId, isAdmin }: PizzeriaManagerProps) {
   const [name, setName] = useState('')
   const [location, setLocation] = useState('')
   const [city, setCity] = useState('')
@@ -64,6 +68,9 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
   const [customImageFile, setCustomImageFile] = useState<File | null>(null)
   const [customImagePreview, setCustomImagePreview] = useState('')
   const [saving, setSaving] = useState(false)
+  const [renameTarget, setRenameTarget] = useState<Pizzeria | null>(null)
+  const [newName, setNewName] = useState('')
+  const [renaming, setRenaming] = useState(false)
   const toast = useToast()
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
   const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
@@ -120,7 +127,7 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
   }
 
   useEffect(() => {
-    if (!addModalOpen) return
+    if (!addModalOpen || googlePlaceId) return
 
     const query = [name.trim(), city.trim()].filter(Boolean).join(' ')
     if (query.length < 2) {
@@ -145,7 +152,7 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
     }, 300)
 
     return () => window.clearTimeout(timeout)
-  }, [addModalOpen, name, city, geo, toast])
+  }, [addModalOpen, googlePlaceId, name, city, geo, toast])
 
   useEffect(() => {
     return () => {
@@ -255,7 +262,7 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
   }
 
   const pickPlace = (place: PlaceSuggestion) => {
-    setName(place.name)
+    setName(suggestPizzeriaName(place.name, place.address))
     setLocation(place.address)
     setCity(place.city)
     setGooglePlaceId(place.id)
@@ -268,13 +275,44 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
 
   const onNameChange = (value: string) => {
     setName(value)
+    // Once a Google place is picked, the name can be edited without losing it.
+    if (googlePlaceId) return
+    setSearchResults([])
+    setSearchLoading(false)
+  }
+
+  const clearPickedPlace = () => {
+    setName('')
+    setLocation('')
+    setCity('')
     setGooglePlaceId('')
     setGoogleMapsUri('')
     setGooglePhotoName('')
     setLatitude(null)
     setLongitude(null)
-    setSearchResults([])
-    setSearchLoading(false)
+  }
+
+  const openRename = (pizzeria: Pizzeria) => {
+    setRenameTarget(pizzeria)
+    setNewName(suggestPizzeriaName(pizzeria.name, pizzeria.location))
+  }
+
+  const submitRename = async (event: React.FormEvent) => {
+    event.preventDefault()
+    const trimmed = newName.trim()
+    if (!renameTarget || !trimmed) return
+
+    setRenaming(true)
+    const renameError = await renamePizzeria(supabase, renameTarget.id, trimmed)
+    setRenaming(false)
+    if (renameError) {
+      toast.error(renameError)
+      return
+    }
+
+    setPizzerias((current) => current.map((pizzeria) => (pizzeria.id === renameTarget.id ? { ...pizzeria, name: trimmed } : pizzeria)))
+    setRenameTarget(null)
+    toast.success('Nome aggiornato.')
   }
 
   const filteredPizzerias = useMemo(() => {
@@ -327,7 +365,7 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
 
       <Modal open={addModalOpen} onClose={closeAddModal} title="Aggiungi Pizzeria">
         <form onSubmit={createPizzeria} className="space-y-4">
-          <input value={name} onChange={(event) => onNameChange(event.target.value)} placeholder="Nome" className="field-input" required />
+          <input value={name} onChange={(event) => onNameChange(event.target.value)} placeholder={googlePlaceId ? 'Scrivi il nome della pizzeria' : 'Nome o indirizzo'} className="field-input" required />
           <div className="space-y-2 rounded-xl bg-[var(--surface-soft)] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-[var(--ink-soft)]">Suggerimenti Google Maps</p>
@@ -341,6 +379,17 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
               >
                 {geoLoading ? 'Attivo...' : geo ? 'Geolocalizzazione attiva' : 'Usa la mia posizione'}
               </Button>
+              {googlePlaceId && (
+                <Button
+                  type="button"
+                  onClick={clearPickedPlace}
+                  variant="secondary"
+                  className="px-3 py-1 text-xs"
+                  icon={<FiRotateCcw className="h-3.5 w-3.5" />}
+                >
+                  Cerca un altro posto
+                </Button>
+              )}
             </div>
             {searchLoading && <p className="text-xs text-[var(--ink-soft)]">Ricerca in corso...</p>}
             {!searchLoading && searchResults.length > 0 && (
@@ -419,6 +468,31 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
         </form>
       </Modal>
 
+      <Modal open={renameTarget !== null} onClose={() => setRenameTarget(null)} title="Modifica nome">
+        <form onSubmit={submitRename} className="space-y-4">
+          <label className="block">
+            <span className="label-text">Nome</span>
+            <input
+              value={newName}
+              onChange={(event) => setNewName(event.target.value)}
+              placeholder="Scrivi il nome della pizzeria"
+              className="field-input"
+              required
+            />
+          </label>
+          <p className="text-sm text-[var(--ink-soft)]">{renameTarget?.location}</p>
+          <Button
+            type="submit"
+            disabled={renaming || !newName.trim() || newName.trim() === renameTarget?.name}
+            variant="primary"
+            className="px-4 py-2 text-sm"
+            icon={<FiCheck className="h-4 w-4" />}
+          >
+            {renaming ? 'Salvataggio...' : 'Salva'}
+          </Button>
+        </form>
+      </Modal>
+
       <section className="glass-card space-y-3 p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-3xl">Tutte le Pizzerie</h2>
@@ -493,6 +567,16 @@ export default function PizzeriaManager({ initialPizzerias }: PizzeriaManagerPro
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="text-lg font-semibold text-[var(--ink)]">{pizzeria.name}</div>
+                    {(isAdmin || pizzeria.created_by === userId) && (
+                      <Button
+                        type="button"
+                        onClick={() => openRename(pizzeria)}
+                        variant="secondary"
+                        className="p-1.5"
+                        aria-label={`Modifica nome di ${pizzeria.name}`}
+                        icon={<FiEdit2 className="h-3.5 w-3.5" />}
+                      />
+                    )}
                     {pizzeria.visited ? (
                       <span className="rounded-full bg-[rgba(var(--olive-rgb),0.15)] px-2 py-1 text-xs text-[var(--olive)]">
                         Visitata ({pizzeria.visitsCount})

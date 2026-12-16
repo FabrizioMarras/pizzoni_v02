@@ -91,7 +91,9 @@ Per i dettagli tecnici, vedere `docs/documentazione-tecnica.md`.
 
 **Cambio pizzeria** *(owner o admin)*
 - Permette di associare una pizzeria diversa all'evento dopo la creazione.
-- Si puo scegliere tra le pizzerie gia presenti o cercarne una nuova via Google Places.
+- Un'unica ricerca mostra le pizzerie gia presenti e quelle trovate su Google.
+- Nome e indirizzo arrivano da Google; se Google non ha un nome per quell'indirizzo, lo si scrive a mano.
+- Il nome si puo cambiare in qualsiasi momento, qui o dalla pagina Pizzerie (admin, chi ha aggiunto la pizzeria o chi ha creato l'evento).
 
 **Partecipazione**
 - Ogni membro puo aggiungersi o rimuoversi dalla lista partecipanti.

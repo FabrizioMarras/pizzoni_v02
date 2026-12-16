@@ -21,7 +21,7 @@ App privata per un gruppo chiuso: organizza serate pizza, vota le date, registra
   - Cancellazione votazione aperta (solo admin)
 - Dettaglio evento con sezioni collassabili:
   - Impostazione orario prenotazione (owner/admin)
-  - Cambio pizzeria associata (owner/admin), con nome modificabile quando si cerca su Google (se Google restituisce solo un indirizzo, il nome va inserito a mano)
+  - Cambio pizzeria associata (owner/admin) e nome sempre modificabile; nome e indirizzo arrivano da Google, se il nome manca si scrive a mano
   - Gestione partecipanti (admin puo aggiungere/rimuovere qualsiasi membro)
   - Voto unico per evento (0-10, supporto mezzi punti), riservato ai partecipanti
   - Note evento multiutente (ogni autore gestisce le proprie)
@@ -101,6 +101,7 @@ Migrazioni rilevanti per il flusso attuale:
 | `20260723130000_calendar_open_date_proposals.sql` | Permette a qualsiasi membro di proporre date sulla votazione aperta |
 | `20260723140000_enable_realtime_planner_tables.sql` | Abilita Supabase Realtime sulle tabelle della votazione + pizzerias |
 | `20261216150000_reviews_attendees_only.sql` | Solo i partecipanti possono votare un evento |
+| `20261216170000_rename_pizzeria.sql` | RPC per rinominare una pizzeria (e la votazione aperta collegata) |
 
 ### 4. Supabase Auth
 
