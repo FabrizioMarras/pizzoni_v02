@@ -39,7 +39,7 @@ Per i dettagli tecnici, vedere `docs/documentazione-tecnica.md`.
 
 ## 2. Classifica (`/`)
 
-- Mostra le pizzerie ordinate per punteggio medio delle recensioni.
+- Mostra le pizzerie ordinate per punteggio medio delle recensioni. Uno zero dato da chi non era tra i partecipanti non viene conteggiato (resta visibile nell'evento).
 - Permette di filtrare per citta.
 - Le posizioni sono indicate con badge visivi (oro, argento, bronzo).
 - Serve per vedere rapidamente i locali migliori visitati dal gruppo.

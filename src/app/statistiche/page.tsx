@@ -4,6 +4,7 @@ import Nav from '@/components/Nav'
 import StatsChart, { type StatsMember } from '@/components/StatsChart'
 import { formatDateLabel } from '@/lib/date-format'
 import { firstOrThrow } from '@/lib/supabase-relations'
+import { isCountedVote } from '@/lib/counted-votes'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 
 interface ProfileRow {
@@ -27,10 +28,12 @@ interface VisitRelation {
   id: string
   date: string
   scheduled_at: string | null
+  visit_attendees: { user_id: string }[] | null
   pizzerias: PizzeriaRelation | PizzeriaRelation[]
 }
 
 interface ReviewStatsRow {
+  user_id: string
   final_score: number | null
   visits: VisitRelation | VisitRelation[]
 }
@@ -68,7 +71,7 @@ export default async function StatistichePage() {
     supabase.from('pizzerias').select('created_by').returns<{ created_by: string }[]>(),
     supabase.from('feedback').select('author_id').returns<{ author_id: string }[]>(),
     supabase.from('visits').select('id, pizzeria_id, pizzerias(name, city)').returns<VisitCityRow[]>(),
-    supabase.from('reviews').select('final_score, visits(id, date, scheduled_at, pizzerias(name, city))').returns<ReviewStatsRow[]>(),
+    supabase.from('reviews').select('user_id, final_score, visits(id, date, scheduled_at, visit_attendees(user_id), pizzerias(name, city))').returns<ReviewStatsRow[]>(),
   ])
 
   const eventsCount = countOccurrences((attendeeRows ?? []).map((row) => row.user_id))
@@ -118,8 +121,8 @@ export default async function StatistichePage() {
   const visitScores = new Map<string, { visitId: string; pizzeriaName: string; date: string; scheduledAt: string | null; scores: number[] }>()
 
   for (const row of reviewStatsRows ?? []) {
-    if (row.final_score === null) continue
     const visit = firstOrThrow(row.visits)
+    if (!isCountedVote(row, visit.visit_attendees)) continue
     const pizzeria = firstOrThrow(visit.pizzerias)
     const existing = visitScores.get(visit.id)
     if (existing) existing.scores.push(row.final_score)

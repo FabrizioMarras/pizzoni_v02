@@ -18,6 +18,7 @@ import MemberIdentity from '@/components/ui/MemberIdentity'
 import RankBadge from '@/components/ui/RankBadge'
 import { formatDateLabel, formatDateTimeLabel } from '@/lib/date-format'
 import { getEventImageSrc } from '@/lib/pizzeria-image'
+import { isCountedVote } from '@/lib/counted-votes'
 import { createSupabaseAdminClient } from '@/lib/supabase-admin'
 import { firstOrNull, firstOrThrow } from '@/lib/supabase-relations'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
@@ -116,6 +117,7 @@ interface VisitDetails {
 
 interface ReviewSummary {
   id: string
+  user_id: string
   final_score: number | null
   profiles:
     | {
@@ -184,27 +186,15 @@ interface MemberRow {
   email: string | null
 }
 
+interface LeaderboardVisitRow {
+  visit_attendees: { user_id: string }[] | null
+  pizzerias: { id: string } | { id: string }[]
+}
+
 interface LeaderboardReviewRow {
+  user_id: string
   final_score: number | null
-  visits:
-    | {
-        pizzerias:
-          | {
-              id: string
-            }
-          | {
-              id: string
-            }[]
-      }
-    | {
-        pizzerias:
-          | {
-              id: string
-            }
-          | {
-              id: string
-            }[]
-      }[]
+  visits: LeaderboardVisitRow | LeaderboardVisitRow[]
 }
 
 export default async function VisitDetailsPage({ params }: VisitPageProps) {
@@ -221,13 +211,15 @@ export default async function VisitDetailsPage({ params }: VisitPageProps) {
       .select('id, date, scheduled_at, created_by, pizzerias(id, name, location, city, google_photo_name, custom_image_url, google_maps_uri)')
       .eq('id', id)
       .single<VisitDetails>(),
-    supabase.from('reviews').select('id, final_score, profiles(name, avatar_url)').eq('visit_id', id).returns<ReviewSummary[]>(),
+    supabase.from('reviews').select('id, user_id, final_score, profiles(name, avatar_url)').eq('visit_id', id).returns<ReviewSummary[]>(),
     supabase
       .from('reviews')
       .select(
         `
+        user_id,
         final_score,
         visits!inner(
+          visit_attendees(user_id),
           pizzerias!inner(id)
         )
       `
@@ -267,8 +259,8 @@ export default async function VisitDetailsPage({ params }: VisitPageProps) {
   const pizzeria = firstOrThrow(visit.pizzerias)
   const groupedScores: Record<string, number[]> = {}
   for (const row of leaderboardRows ?? []) {
-    if (row.final_score === null) continue
     const visitRow = firstOrThrow(row.visits)
+    if (!isCountedVote(row, visitRow.visit_attendees)) continue
     const pizzeriaRow = firstOrThrow(visitRow.pizzerias)
     if (!groupedScores[pizzeriaRow.id]) groupedScores[pizzeriaRow.id] = []
     groupedScores[pizzeriaRow.id].push(row.final_score)
@@ -432,6 +424,9 @@ export default async function VisitDetailsPage({ params }: VisitPageProps) {
                   <MemberIdentity name={profile.name} avatarUrl={profile.avatar_url} />
                 </span>
                 <span className="ml-2">Voto: {review.final_score?.toFixed(1) ?? '-'}</span>
+                {review.final_score !== null && !isCountedVote(review, attendeesData) && (
+                  <span className="ml-2 text-xs text-[var(--ink-soft)]">Non conteggiato: non era presente</span>
+                )}
               </div>
             )
           })}

@@ -5,6 +5,7 @@ import ButtonLink from '@/components/ui/ButtonLink'
 import RankBadge from '@/components/ui/RankBadge'
 import { getPizzeriaImageSrc } from '@/lib/pizzeria-image'
 import { firstOrThrow } from '@/lib/supabase-relations'
+import { isCountedVote } from '@/lib/counted-votes'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { getVisitTimestamp } from '@/lib/visit-time'
 
@@ -40,6 +41,7 @@ interface VisitRelation {
         created_at: string
       }[]
     | null
+  visit_attendees: { user_id: string }[] | null
   pizzerias: PizzeriaRelation | PizzeriaRelation[]
 }
 
@@ -95,6 +97,7 @@ export default async function Leaderboard({ city, cities }: LeaderboardProps) {
         date,
         scheduled_at,
         photos(url, is_pizza_of_night, created_at),
+        visit_attendees(user_id),
         pizzerias!inner(id, name, city, location, google_photo_name, custom_image_url)
       )
     `
@@ -108,9 +111,9 @@ export default async function Leaderboard({ city, cities }: LeaderboardProps) {
   const grouped: Record<string, GroupedPizzeria> = {}
 
   for (const row of data ?? []) {
-    if (row.final_score === null) continue
-
     const visit = firstOrThrow(row.visits)
+    if (!isCountedVote(row, visit.visit_attendees)) continue
+
     const pizzeria = firstOrThrow(visit.pizzerias)
     const visitTimestamp = getVisitTimestamp(visit)
 

@@ -6,7 +6,7 @@ App privata per un gruppo chiuso: organizza serate pizza, vota le date, registra
 
 - Login con Google OAuth (invite-only)
 - Inviti gestiti da admin dalla pagina profilo: elenco con avatar/nome per chi ha già accettato, rimozione per gli inviti ancora in attesa
-- Classifica pizzerie per punteggio medio, con filtro citta
+- Classifica pizzerie per punteggio medio, con filtro citta; gli zero di chi non era presente non vengono conteggiati
 - Pizzerie: creazione, elenco, filtro visitate/da visitare, ricerca
   - Ricerca integrata Google Places con geolocalizzazione opzionale
   - Immagine custom caricabile manualmente; fallback automatico: Google → foto evento recente → placeholder
