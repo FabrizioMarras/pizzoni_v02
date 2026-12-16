@@ -50,13 +50,18 @@ export default function WhatsNewBanner() {
       className="pointer-events-auto rounded-2xl border border-[var(--panel-border)] bg-[var(--surface-solid)] px-4 py-3 text-sm text-[var(--ink)] shadow-[0_10px_24px_rgba(var(--scrim-rgb),0.28)]"
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="font-semibold">🍕 Novità</p>
+        <p>
+          <span className="font-semibold">🍕 Novità</span>
+          <span className="ml-2 text-xs text-[var(--ink-soft)]">scorri per leggere tutto</span>
+        </p>
         <Button onClick={markSeen} variant="unstyled" className="-mr-2 shrink-0 p-2 text-[var(--ink-soft)]" aria-label="Chiudi novità" icon={<FiX className="h-4 w-4" />} />
       </div>
-      <ul className="mt-1 space-y-1 text-[var(--ink-soft)]">
+      {/* Focusable, so it can also be scrolled from the keyboard. */}
+      <ul tabIndex={0} aria-label="Elenco novità" className="mt-1 max-h-[38vh] space-y-2.5 overflow-y-auto overscroll-contain pr-1 pb-2">
         {WHATS_NEW.items.map((item) => (
           <li key={item.title}>
-            <strong className="text-[var(--ink)]">{item.title}:</strong> {item.text}
+            <p className="font-semibold">{item.title}</p>
+            <p className="text-[13px] leading-snug text-[var(--ink-soft)]">{item.text}</p>
           </li>
         ))}
       </ul>
