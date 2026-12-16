@@ -182,9 +182,10 @@ Il flusso di pianificazione e votazione-first: prima si vota la data, poi l'even
 
 **Sezione admin — Inviti:**
 - Inserimento email da invitare (deve essere una Gmail, necessaria per il login Google).
-- Elenco inviti inviati con stato (in attesa / accettato) e data accettazione. Per chi ha già accettato, la riga mostra avatar e nome (come appaiono nel resto dell'app) invece della semplice email.
+- **Membri:** elenco di chi ha accesso, con avatar, nome ed email. L'admin può rimuovere chiunque tranne se stesso: la persona perde l'accesso e sparisce dalla votazione aperta e dagli eventi futuri; voti, foto, note e presenze passate restano. Per farla tornare basta invitarla di nuovo.
+- **Inviti in attesa:** elenco degli inviti non ancora accettati.
 - Le email invitate possono autenticarsi con Google al primo accesso.
-- **Rimozione invito in attesa:** un invito non ancora accettato può essere rimosso (con conferma) — l'email non potrà più registrarsi finché non viene invitata di nuovo. Non è ancora possibile rimuovere/revocare l'accesso a chi ha già accettato ed è entrato nell'app (vedi backlog).
+- **Rimozione invito in attesa:** un invito non ancora accettato può essere rimosso (con conferma) — l'email non potrà più registrarsi finché non viene invitata di nuovo.
 
 ---
 

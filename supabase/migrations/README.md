@@ -64,6 +64,7 @@ This project uses SQL migration files stored in `supabase/migrations/`.
   - `20260724150000_invites_delete_admin.sql`
   - `20261216150000_reviews_attendees_only.sql`
   - `20261216170000_rename_pizzeria.sql`
+  - `20261216180000_remove_member.sql`
 
 ## Naming convention
 

@@ -102,6 +102,7 @@ Migrazioni rilevanti per il flusso attuale:
 | `20260723140000_enable_realtime_planner_tables.sql` | Abilita Supabase Realtime sulle tabelle della votazione + pizzerias |
 | `20261216150000_reviews_attendees_only.sql` | Solo i partecipanti possono votare un evento |
 | `20261216170000_rename_pizzeria.sql` | RPC per rinominare una pizzeria (e la votazione aperta collegata) |
+| `20261216180000_remove_member.sql` | Rimozione di un membro + dati del gruppo riservati ai membri attivi |
 
 ### 4. Supabase Auth
 

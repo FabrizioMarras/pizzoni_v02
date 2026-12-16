@@ -1,5 +1,6 @@
 import Nav from '@/components/Nav'
 import InviteManager from '@/components/InviteManager'
+import MemberManager, { type Member } from '@/components/MemberManager'
 import ProfileEditor from '@/components/ProfileEditor'
 import { getCurrentUserProfile } from '@/lib/auth'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
@@ -8,12 +9,6 @@ interface InviteRow {
   id: string
   email: string
   accepted_at: string | null
-}
-
-interface MemberProfileRow {
-  email: string | null
-  name: string | null
-  avatar_url: string | null
 }
 
 export default async function ProfilePage() {
@@ -31,15 +26,15 @@ export default async function ProfilePage() {
   }
 
   let initialInvites: InviteRow[] = []
-  let initialProfiles: MemberProfileRow[] = []
+  let initialMembers: Member[] = []
   if (profile.is_admin) {
     const supabase = await createSupabaseServerClient()
-    const [{ data: inviteRows }, { data: profileRows }] = await Promise.all([
+    const [{ data: inviteRows }, { data: memberRows }] = await Promise.all([
       supabase.from('invites').select('id, email, accepted_at').order('created_at', { ascending: false }).returns<InviteRow[]>(),
-      supabase.from('profiles').select('email, name, avatar_url').returns<MemberProfileRow[]>(),
+      supabase.from('profiles').select('id, email, name, avatar_url').eq('is_member', true).order('name', { ascending: true }).returns<Member[]>(),
     ])
     initialInvites = inviteRows ?? []
-    initialProfiles = profileRows ?? []
+    initialMembers = memberRows ?? []
   }
 
   return (
@@ -48,7 +43,8 @@ export default async function ProfilePage() {
       <main className="page-wrap space-y-6">
         <h1 className="page-title">Profilo</h1>
         <ProfileEditor name={profile.name ?? ''} avatarUrl={profile.avatar_url ?? ''} />
-        {profile.is_admin && <InviteManager initialInvites={initialInvites} initialProfiles={initialProfiles} />}
+        {profile.is_admin && <MemberManager initialMembers={initialMembers} currentUserId={user.id} />}
+        {profile.is_admin && <InviteManager initialInvites={initialInvites} />}
       </main>
     </div>
   )
