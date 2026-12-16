@@ -3,6 +3,7 @@ import Script from 'next/script'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 import MobileBottomNav from '@/components/MobileBottomNav'
+import UpdatePrompt from '@/components/UpdatePrompt'
 import './globals.css'
 
 const baseUrl =
@@ -38,6 +39,7 @@ export default function RootLayout({
           © {new Date().getFullYear()} FM Consulting
         </footer>
         <MobileBottomNav />
+        <UpdatePrompt />
         {gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />

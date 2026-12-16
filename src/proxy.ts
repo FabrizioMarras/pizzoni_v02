@@ -7,7 +7,7 @@ const CRAWLER_UA = /WhatsApp|Telegram|facebookexternalhit|Twitterbot|Slackbot|Li
 // PWA assets: must be reachable pre-login so the manifest, icons, and service
 // worker resolve correctly while a visitor is still sitting on /accedi — none
 // of these expose any user data.
-const PWA_PATHS = new Set(['/manifest.webmanifest', '/icon', '/apple-icon', '/icon-192', '/icon-512', '/sw.js', '/offline'])
+const PWA_PATHS = new Set(['/manifest.webmanifest', '/icon', '/apple-icon', '/icon-192', '/icon-512', '/sw.js', '/offline.html', '/avvio.html', '/api/version'])
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl

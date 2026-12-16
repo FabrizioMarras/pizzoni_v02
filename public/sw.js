@@ -1,5 +1,5 @@
-const CACHE_NAME = 'pizzoni-shell-v1'
-const PRECACHE_URLS = ['/offline', '/icon-192', '/icon-512']
+const CACHE_NAME = 'pizzoni-shell-v2'
+const PRECACHE_URLS = ['/offline.html', '/avvio.html', '/icon-192', '/icon-512']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -16,13 +16,31 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+// Opening the app means a wait for the server with an empty screen. When no
+// Pizzoni window is open yet, answer at once with the cached splash page, which
+// then loads the real home page (with ?avvio=1, so this never loops).
+async function handleNavigation(request) {
+  const url = new URL(request.url)
+  if (url.pathname === '/' && !url.search) {
+    const openWindows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    if (openWindows.length === 0) {
+      const splash = await caches.match('/avvio.html')
+      if (splash) return splash
+    }
+  }
+
+  try {
+    return await fetch(request)
+  } catch {
+    return (await caches.match('/offline.html')) ?? Response.error()
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() => caches.match('/offline').then((cached) => cached ?? Response.error()))
-    )
+    event.respondWith(handleNavigation(request))
     return
   }
 

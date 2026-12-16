@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Baked into the client bundle, and compared with /api/version to notice new deploys.
+  env: { NEXT_PUBLIC_APP_VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev' },
   async redirects() {
     return [
       { source: '/pizzerias', destination: '/pizzerie', permanent: true },

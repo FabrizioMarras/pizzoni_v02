@@ -138,6 +138,8 @@ Questi stessi comandi vengono eseguiti automaticamente dalla CI su ogni push (`.
 
 Push su GitHub → deploy automatico su Vercel.
 
+Le funzioni girano a Francoforte (`regions` in `vercel.json`), vicino al database: nella regione predefinita (USA) ogni query attraversava l'oceano.
+
 Il file `vercel.json` configura un Cron Job che chiama `/api/keepalive` ogni 5 giorni per prevenire la pausa automatica del DB Supabase piano free. Il cron si attiva automaticamente al deploy.
 
 Le variabili d'ambiente vanno configurate in Vercel dashboard (Settings → Environment Variables), inclusa `CRON_SECRET` (Vercel la invia automaticamente come header `Authorization` quando chiama la route via cron).

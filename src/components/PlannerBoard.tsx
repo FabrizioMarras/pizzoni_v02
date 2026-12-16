@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FiCheck, FiEdit2, FiExternalLink, FiMapPin, FiNavigation, FiPlus, FiTrash2, FiX, FiRotateCcw } from 'react-icons/fi'
+import { FiCheck, FiEdit2, FiExternalLink, FiMapPin, FiNavigation, FiPlus, FiTrash2, FiX, FiRotateCcw, FiShare2 } from 'react-icons/fi'
 import { formatDateLabel } from '@/lib/date-format'
 import { renamePizzeria } from '@/lib/data/pizzeria-rename'
 import { suggestPizzeriaName } from '@/lib/pizzeria-name'
@@ -22,6 +22,7 @@ import {
   type PollMember,
 } from '@/lib/data/event-votes-client'
 import Modal from '@/components/ui/Modal'
+import ShareModal, { type ShareTarget } from '@/components/ShareModal'
 import Button from '@/components/ui/Button'
 import ButtonLink from '@/components/ui/ButtonLink'
 import Avatar from '@/components/ui/Avatar'
@@ -85,6 +86,7 @@ export default function PlannerBoard({
   const [submitting, setSubmitting] = useState(false)
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null)
   const toast = useToast()
 
   const loadData = useCallback(async () => {
@@ -410,9 +412,16 @@ export default function PlannerBoard({
 
     resetPizzeriaForm()
     setEventVoteModalOpen(false)
-    toast.success('Nuovo evento creato: votazione avviata con successo.')
+    toast.success('Votazione creata.')
+    setShareTarget(pollShareTarget(ensuredPizzeria.name, 'Votazione creata: avvisa il gruppo'))
     void loadData()
   }
+
+  const pollShareTarget = (name: string, heading = 'Condividi votazione'): ShareTarget => ({
+    heading,
+    text: `🍕 Prossima pizzata: ${name}. Segna i giorni in cui ci sei!`,
+    path: '/eventi',
+  })
 
   const toggleCalendarDate = async (date: string, existingOptionId: string | undefined, hasMyVote: boolean) => {
     if (!userId || !openEventVote) return
@@ -456,7 +465,13 @@ export default function PlannerBoard({
       return
     }
 
-    toast.success(`Data evento confermata. Evento creato: ${data}`)
+    const chosenDate = dateChoices.find((option) => option.id === optionId)?.option_date
+    toast.success('Data confermata: evento creato.')
+    setShareTarget({
+      heading: 'Data confermata: avvisa il gruppo',
+      text: `🍕 Pizzata confermata: ${openEventVote.pizzeria_name}${chosenDate ? ` · ${formatDate(chosenDate)}` : ''}`,
+      path: `/eventi/${data}`,
+    })
     void loadData()
   }
 
@@ -607,11 +622,22 @@ export default function PlannerBoard({
         </div>
       </Modal>
 
+      <ShareModal target={shareTarget} onClose={() => setShareTarget(null)} />
+
       {openEventVote && (
         <section className="glass-card space-y-3 p-6">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-3xl">Votazione Aperta</h2>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                onClick={() => setShareTarget(pollShareTarget(openEventVote.pizzeria_name))}
+                variant="secondary"
+                className="px-3 py-1 text-xs"
+                icon={<FiShare2 className="h-3.5 w-3.5" />}
+              >
+                Condividi votazione
+              </Button>
               {canFinalizeOpenEventVote && (
                 <Button
                   type="button"

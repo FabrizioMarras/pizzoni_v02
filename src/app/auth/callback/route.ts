@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { getGoogleAvatarUrl, isGoogleAvatarUrl } from '@/lib/avatar'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 
 function normalizeProfileText(value: string | null | undefined): string | null {
@@ -16,20 +17,6 @@ function deriveGoogleName(user: { user_metadata?: Record<string, unknown> | null
     metadata.preferred_username,
     metadata.nickname,
   ]
-
-  for (const candidate of candidates) {
-    if (typeof candidate === 'string') {
-      const normalized = normalizeProfileText(candidate)
-      if (normalized) return normalized
-    }
-  }
-
-  return null
-}
-
-function deriveGoogleAvatarUrl(user: { user_metadata?: Record<string, unknown> | null }): string | null {
-  const metadata = user.user_metadata ?? {}
-  const candidates = [metadata.avatar_url, metadata.picture]
 
   for (const candidate of candidates) {
     if (typeof candidate === 'string') {
@@ -83,7 +70,7 @@ async function finalizeInviteOnlySignIn(nextPath: string, request: Request, orig
   const normalizedEmail = user.email.toLowerCase()
   const now = new Date().toISOString()
   const derivedName = deriveGoogleName(user)
-  const derivedAvatarUrl = deriveGoogleAvatarUrl(user)
+  const derivedAvatarUrl = getGoogleAvatarUrl(user)
 
   const { data: ownProfile } = await supabase
     .from('profiles')
@@ -93,7 +80,9 @@ async function finalizeInviteOnlySignIn(nextPath: string, request: Request, orig
 
   const profileName = normalizeProfileText(ownProfile?.name)
   const shouldBackfillName = !profileName && !!derivedName
-  const shouldSyncAvatarUrl = !!derivedAvatarUrl
+  // A photo uploaded by the member must survive the next logins.
+  const currentAvatarUrl = normalizeProfileText(ownProfile?.avatar_url)
+  const shouldSyncAvatarUrl = !!derivedAvatarUrl && (!currentAvatarUrl || isGoogleAvatarUrl(currentAvatarUrl))
 
   const { data: invite } = await supabase
     .from('invites')

@@ -76,6 +76,8 @@ Per i dettagli tecnici, vedere `docs/documentazione-tecnica.md`.
 - Caricamento incrementale scorrendo la pagina.
 - Link al dettaglio di ogni evento.
 
+**Avvisi votazione:** quando una votazione viene creata o chiusa, l'app propone di condividerla (WhatsApp, link, altre app); il pulsante "Condividi votazione" resta disponibile finche e aperta.
+
 **Turni:** se l'admin li attiva (Profilo → Turni), ogni mese una sola persona puo creare la votazione, oltre agli admin. In alto si vede a chi tocca. Se qualcuno salta il mese, il turno passa al successivo. L'admin riordina la lista trascinando i nomi o con le frecce: il primo ha il mese in corso, poi si scende di una persona al mese e si ricomincia. I nuovi membri vanno in fondo, chi viene rimosso esce dalla lista.
 
 **Nota:** gli eventi non vengono creati manualmente. Vengono generati automaticamente quando una votazione viene finalizzata con una data vincente.
@@ -180,7 +182,7 @@ Il flusso di pianificazione e votazione-first: prima si vota la data, poi l'even
 
 ## 9. Profilo (`/profilo`)
 
-- Modifica profilo personale: nome e URL avatar.
+- Modifica profilo personale: nome e foto. La foto parte da quella Google; chi ne carica una propria la mantiene anche dopo i login successivi e puo tornare a quella Google quando vuole.
 
 **Sezione admin — Inviti:**
 - Inserimento email da invitare (deve essere una Gmail, necessaria per il login Google).

@@ -101,17 +101,17 @@ App installabile su telefono ("Add to Home Screen"), senza dipendenze esterne (n
 `ImageResponse` di default usa `emoji: 'twemoji'`: l'emoji viene renderizzata scaricando l'SVG da CDN twemoji, sia in dev sia in build — richiede quindi accesso di rete (presente su Vercel e in locale).
 
 **Service worker**: `public/sw.js`, scritto a mano (nessuna convenzione Next.js per i service worker). Strategia deliberatamente minimale, coerente con un'app auth-gated su dati RLS:
-- `install`: precache fissa di `/offline`, `/icon-192`, `/icon-512`.
+- `install`: precache fissa di `/offline.html`, `/avvio.html`, `/icon-192`, `/icon-512`.
 - `activate`: elimina cache di versioni precedenti (`CACHE_NAME` con suffisso versione).
-- `fetch`: richieste di navigazione → network-first, fallback alla pagina `/offline` cacheata se il fetch fallisce. Asset sotto `/_next/static/` → cache-first (sicuro, sono content-hashed/immutabili). Tutto il resto (API, dati Supabase, immagini) → passthrough diretto alla rete, **nessuna cache**: evita di servire dati stantii o di un altro utente per contenuti autenticati/RLS-protetti.
+- `fetch`: richieste di navigazione → network-first, fallback alla pagina `/offline.html` cacheata se il fetch fallisce. Asset sotto `/_next/static/` → cache-first (sicuro, sono content-hashed/immutabili). Tutto il resto (API, dati Supabase, immagini) → passthrough diretto alla rete, **nessuna cache**: evita di servire dati stantii o di un altro utente per contenuti autenticati/RLS-protetti.
 
 Registrazione: `src/components/ServiceWorkerRegister.tsx` (`'use client'`, `useEffect` con `navigator.serviceWorker.register('/sw.js')`, render `null`), montato una volta in `src/app/layout.tsx`.
 
-**Pagina offline**: `src/app/offline/page.tsx`, statica, nessun fetch, riusa i token di tema esistenti (`page-wrap`/`surface-card`) — messaggio "Sei offline" + bottone "Riprova" (`location.reload()`).
+**Pagina offline e schermata di avvio**: `public/offline.html` e `public/avvio.html`, HTML autonomi (nessun chunk Next.js, che offline potrebbe non essere in cache). All'apertura dell'app (nessuna finestra Pizzoni aperta) il service worker risponde a `/` con `avvio.html`, che carica subito `/?avvio=1`: il parametro evita cicli ed e rimosso da `ServiceWorkerRegister`.
 
 **Theme color del browser**: `viewport` export in `src/app/layout.tsx` (API `Viewport`, distinta dall'oggetto `metadata`), con `themeColor` per media query chiaro/scuro (`--terracotta` light/dark), cosi la barra del browser/titlebar PWA segue il tema di sistema come il resto dell'app.
 
-**Middleware**: vedi 4.5 — `/manifest.webmanifest`, `/icon`, `/apple-icon`, `/icon-192`, `/icon-512`, `/sw.js`, `/offline` sono esentati dal redirect di autenticazione, altrimenti un visitatore non loggato (fermo su `/accedi`) riceverebbe l'HTML di `/accedi` al posto del manifest/icone/service worker reali, rompendo l'installabilita pre-login.
+**Middleware**: vedi 4.5 — `/manifest.webmanifest`, `/icon`, `/apple-icon`, `/icon-192`, `/icon-512`, `/sw.js`, `/offline.html`, `/avvio.html`, `/api/version` sono esentati dal redirect di autenticazione, altrimenti un visitatore non loggato (fermo su `/accedi`) riceverebbe l'HTML di `/accedi` al posto del manifest/icone/service worker reali, rompendo l'installabilita pre-login.
 
 ---
 
@@ -190,7 +190,7 @@ Bypass espliciti (nessun redirect a `/accedi`, in quest'ordine):
 1. Route `*/opengraph-image` (necessario per le anteprime social).
 2. User-agent noto di crawler social (WhatsApp, Telegram, facebookexternalhit, Twitterbot, Slackbot, LinkedInBot, Discordbot).
 3. `/api/keepalive` (chiamato da Vercel Cron, mai da una sessione browser autenticata; protetto invece dal controllo `CRON_SECRET` nella route stessa — vedi 7.5).
-4. Asset PWA (`/manifest.webmanifest`, `/icon`, `/apple-icon`, `/icon-192`, `/icon-512`, `/sw.js`, `/offline`) — nessun dato utente, devono restare raggiungibili anche da un visitatore non loggato perche l'installabilita/service worker funzionino prima del login (vedi 2.6).
+4. Asset PWA (`/manifest.webmanifest`, `/icon`, `/apple-icon`, `/icon-192`, `/icon-512`, `/sw.js`, `/offline.html`, `/avvio.html`, `/api/version`) — nessun dato utente, devono restare raggiungibili anche da un visitatore non loggato perche l'installabilita/service worker funzionino prima del login (vedi 2.6).
 
 Per ogni altra richiesta: legge la sessione Supabase dai cookie; se assente e la route non e `/auth/*`/`/accedi`, redirect a `/accedi`. Se l'utente e autenticato ma non e membro (`profiles.is_member = false`), redirect a `/auth/auth-code-error?error_code=not_invited`.
 

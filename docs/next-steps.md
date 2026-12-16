@@ -7,29 +7,13 @@ Ordinate per impatto stimato, non per priorita assoluta.
 
 ## Alta priorita
 
-### 1. Upload avatar nel Profilo
-**Cosa:** permettere l'upload diretto di un'immagine profilo invece di incollare un URL manualmente.
-**Perche:** Cloudinary upload e gia integrato in tutta l'app (foto evento, pizzerie); estenderlo al profilo e coerente e migliora l'UX.
-**Come:** riutilizzare `uploadImageToCloudinary` in `src/lib/cloudinary.ts` e `FileButton` nel componente `ProfileEditor`.
-**Stima:** bassa complessita, codice gia disponibile.
-
-### 2. Notifica alla creazione e chiusura di una votazione
-**Cosa:** email automatica ai membri quando viene aperta una nuova votazione o quando una viene finalizzata.
-**Perche:** oggi non c'e modo di sapere che esiste una nuova poll senza aprire l'app.
-**Come:** trigger email via Supabase Edge Function (o servizio esterno tipo Resend, piano free) agganciato a `finalize_agenda_poll` e alla creazione di `agenda_polls`.
-**Stima:** media complessita (richiede configurazione servizio email).
-
----
-
-## Note operative
-
-- Iniziare da **#1 (avatar upload)**: massimo impatto, minima complessita, tutto il codice necessario e gia nel repo.
-- **#2 (notifiche email)** dipende dalla scelta del servizio email; valutare Supabase Edge Functions vs Resend.
+Nessuna voce aperta.
 
 ---
 
 ## Completate
 
+- **Foto profilo, avvisi votazione, schermata di avvio, avviso nuova versione** (2026-12-16): upload avatar via Cloudinary (il login non sovrascrive piu le foto caricate); condivisione della votazione via WhatsApp/link (scelta al posto delle email); `public/avvio.html` servita dal service worker all'apertura; `UpdatePrompt` confronta la versione con `/api/version`; funzioni Vercel spostate a Francoforte.
 - **Rimozione di un membro attivo** (2026-12-16): sezione Membri in `/profilo` + RPC `remove_member` (`20261216180000_remove_member.sql`). Dati storici conservati; l'invito viene eliminato insieme all'accesso, e le tabelle del gruppo sono leggibili solo dai membri attivi.
 - **Rimozione invito in attesa + avatar/nome per inviti accettati** (2026-07-24): nella sezione Inviti di `/profilo`, un invito mai accettato può ora essere rimosso (con conferma) — elimina la riga `invites` (nuova policy `invites_delete_admin`, nessuna esisteva prima). Per gli inviti già accettati, la riga mostra avatar e nome del membro (incrociando l'email con `profiles`) invece della semplice email. Scoperta importante durante la ricerca preliminare, che ha ristretto lo scope di questa sessione: `invites` viene consultata una sola volta al primo login per impostare `profiles.is_member`, dopo di che è inerte — cancellare la riga di chi ha già effettuato l'accesso non gli toglierebbe l'accesso, quindi il bottone di rimozione è mostrato solo sugli inviti mai accettati. La revoca per membri già attivi è un lavoro diverso e più delicato, rimandato al backlog (vedi item #3 sopra). Il fetch iniziale dei profili è stato spostato lato server (`profilo/page.tsx`, passato come prop) invece che in un `useEffect` lato client, per rispettare la regola ESLint `react-hooks/set-state-in-effect` di questo progetto (errore, non warning) — coerente con come ogni altra pagina dell'app carica già i dati iniziali. Verificato con una pagina di debug temporanea (dati finti, poi rimossa) via Playwright: bottone presente solo sugli inviti pendenti, avatar/nome mostrati correttamente per gli accettati con profilo corrispondente, fallback a sola email quando il profilo non si trova, dark mode, modal di conferma.
 - **Menu desktop con overflow "•••"** (2026-07-24): la barra desktop di `Nav.tsx` andava a capo su una seconda riga tra i 768 e i ~1024px di larghezza (7 voci + "Esci" non ci stavano su una riga). Risolto con un pattern "priority nav" a soglie fisse: le 4 voci prioritarie (stesse di `MobileBottomNav`: Classifica, Eventi, Pizzerie, Statistiche) sempre visibili, le altre 3 dietro un pulsante "•••" che apre un pannello a tendina tra i 768-1023px; da 1024px in su tutto torna inline senza "•••". Scartata la misurazione JS adattiva (`ResizeObserver`) per evitare un flash tra stato iniziale e stato post-misurazione — le soglie fisse sono state verificate empiricamente via screenshot Playwright, non assunte. Durante l'implementazione e emerso un bug preesistente piu serio (non introdotto oggi, ma scoperto testando il nuovo pannello): sia il pannello "•••" sia il menu hamburger mobile esistente sono dentro `<nav className="top-nav">`, che ha `backdrop-filter: blur(8px)` — per specifica CSS questo crea un containing block per i discendenti `fixed`/`absolute`, quindi i loro overlay non si ancoravano piu al viewport ma al box stretto della barra di navigazione. Conseguenza pratica: il backdrop del pannello "•••" non chiudeva il menu cliccando altrove, e il menu hamburger mobile aperto risultava "sotto" la barra di navigazione mobile in basso (stesso z-index, ma quest'ultima dopo nel DOM). Risolto per entrambi con `createPortal` verso `document.body`, stesso pattern gia usato in `ui/Modal.tsx`.

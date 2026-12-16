@@ -4,6 +4,7 @@ import MemberManager, { type Member } from '@/components/MemberManager'
 import ProfileEditor from '@/components/ProfileEditor'
 import TurnManager from '@/components/TurnManager'
 import { getCurrentUserProfile } from '@/lib/auth'
+import { getGoogleAvatarUrl } from '@/lib/avatar'
 import { addMonths, fetchEventTurns, getCurrentTurnMonth, type EventTurn } from '@/lib/event-turns'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 
@@ -51,7 +52,7 @@ export default async function ProfilePage() {
       <Nav />
       <main className="page-wrap space-y-6">
         <h1 className="page-title">Profilo</h1>
-        <ProfileEditor name={profile.name ?? ''} avatarUrl={profile.avatar_url ?? ''} />
+        <ProfileEditor name={profile.name ?? ''} avatarUrl={profile.avatar_url ?? ''} googleAvatarUrl={getGoogleAvatarUrl(user)} />
         {profile.is_admin && <MemberManager initialMembers={initialMembers} currentUserId={user.id} />}
         {profile.is_admin && (
           <TurnManager
