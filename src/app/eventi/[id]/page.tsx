@@ -129,11 +129,6 @@ interface ReviewSummary {
 }
 
 interface MyReviewRow {
-  id: string
-  pizza_quality: number | null
-  ambience: number | null
-  service: number | null
-  value: number | null
   final_score: number | null
 }
 
@@ -292,11 +287,12 @@ export default async function VisitDetailsPage({ params }: VisitPageProps) {
   const { data: myReviewData } = userId
     ? await supabase
         .from('reviews')
-        .select('id, pizza_quality, ambience, service, value, final_score')
+        .select('final_score')
         .eq('visit_id', id)
         .eq('user_id', userId)
         .maybeSingle<MyReviewRow>()
     : { data: null }
+  const isAttendee = (attendeesData ?? []).some((attendee) => attendee.user_id === userId)
   const isAdmin = userId ? (await getProfileMembershipFlags(supabase, userId)).isAdmin : false
   const canManageSchedule = Boolean(userId) && (isAdmin || userId === visit.created_by)
   let initialPizzerias: ExistingPizzeria[] = []
@@ -416,8 +412,8 @@ export default async function VisitDetailsPage({ params }: VisitPageProps) {
           </CollapsiblePanel>
         )}
         {userId && (
-          <CollapsiblePanel title="La Tua Recensione">
-            <ReviewForm visitId={id} userId={userId} initialReview={myReviewData ?? null} />
+          <CollapsiblePanel title="Il Tuo Voto">
+            <ReviewForm visitId={id} userId={userId} isAttendee={isAttendee} initialScore={myReviewData?.final_score ?? null} />
           </CollapsiblePanel>
         )}
         {userId && (
@@ -426,8 +422,8 @@ export default async function VisitDetailsPage({ params }: VisitPageProps) {
           </CollapsiblePanel>
         )}
 
-        <CollapsiblePanel title="Tutte le Recensioni">
-          {(reviewSummaries ?? []).length === 0 && <p className="page-subtitle">Ancora nessuna recensione.</p>}
+        <CollapsiblePanel title="Tutti i Voti">
+          {(reviewSummaries ?? []).length === 0 && <p className="page-subtitle">Ancora nessun voto.</p>}
           {(reviewSummaries ?? []).map((review) => {
             const profile = firstOrThrow(review.profiles)
             return (
@@ -435,7 +431,7 @@ export default async function VisitDetailsPage({ params }: VisitPageProps) {
                 <span className="font-medium">
                   <MemberIdentity name={profile.name} avatarUrl={profile.avatar_url} />
                 </span>
-                <span className="ml-2">Punteggio: {review.final_score?.toFixed(1) ?? '-'}</span>
+                <span className="ml-2">Voto: {review.final_score?.toFixed(1) ?? '-'}</span>
               </div>
             )
           })}

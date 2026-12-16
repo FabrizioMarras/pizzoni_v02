@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { FiPlus, FiUserMinus, FiUserPlus, FiX } from 'react-icons/fi'
 import { supabase } from '@/lib/supabase'
 import { firstOrNull } from '@/lib/supabase-relations'
@@ -46,8 +47,12 @@ export default function AttendeesManager({ visitId, userId, isAdmin, initialAtte
   })
   const [submitting, setSubmitting] = useState(false)
   const toast = useToast()
+  const router = useRouter()
 
   const loadData = async () => {
+    // The vote form depends on attendance and is rendered by the server page.
+    router.refresh()
+
     const [{ data: attendeesData }] = await Promise.all([
       supabase
         .from('visit_attendees')

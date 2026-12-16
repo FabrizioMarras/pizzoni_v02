@@ -23,7 +23,7 @@ App privata per un gruppo chiuso: organizza serate pizza, vota le date, registra
   - Impostazione orario prenotazione (owner/admin)
   - Cambio pizzeria associata (owner/admin), con nome modificabile quando si cerca su Google (se Google restituisce solo un indirizzo, il nome va inserito a mano)
   - Gestione partecipanti (admin puo aggiungere/rimuovere qualsiasi membro)
-  - Recensioni per categoria (0-10, supporto mezzi punti)
+  - Voto unico per evento (0-10, supporto mezzi punti), riservato ai partecipanti
   - Note evento multiutente (ogni autore gestisce le proprie)
   - Foto: upload da file o camera, tag unico "foto della serata"
 - Condivisione evento dal dettaglio (WhatsApp, copia link, altre app) e aggiunta al calendario (Google Calendar o file `.ics`) per gli eventi futuri
@@ -33,7 +33,7 @@ App privata per un gruppo chiuso: organizza serate pizza, vota le date, registra
 - Skeleton di caricamento su Classifica, Eventi, Pizzerie e dettaglio evento (`loading.tsx` per route, nessuna dipendenza esterna)
 - Tema scuro automatico (`prefers-color-scheme`, nessun toggle manuale), CSS puro senza dipendenze aggiuntive
 - App installabile (PWA): manifest + icone generate via `ImageResponse` + service worker con cache degli asset statici e pagina di fallback offline
-- Pagina Feedback: chiunque puo inviare/vedere feedback e modificare il proprio; solo l'admin puo segnare come fatto, assegnare priorita (alta/media/bassa) o eliminare (singolo, selezione multipla o tutto), con filtri per stato e priorita
+- Pagina Feedback: chiunque puo inviare/vedere feedback e modificare il proprio; solo l'admin puo segnare come fatto, assegnare priorita (alta/media/bassa) o eliminare (singolo, selezione multipla o tutto), con filtri per stato e priorita e ordinamento per priorita
 - Pagina Statistiche: grafico interattivo "I Pizzoni a Confronto" (barre orizzontali disegnate a mano, nessuna libreria di grafici) che confronta tutti i membri su una metrica selezionabile (recensioni, eventi, foto, pizzerie proposte, feedback), con la propria barra evidenziata; sotto, card con i record di gruppo (pizzeria piu gettonata per numero di partecipanti, citta piu visitata, evento con punteggio piu alto)
 - Barra di navigazione fissa in basso su mobile (come nelle app native): 4 scorciatoie — Classifica, Eventi, Pizzerie, Statistiche — indipendente dal menu hamburger esistente, nascosta su desktop e sulle pagine di login
 - Menu desktop con overflow: tra 768 e 1023px le voci meno usate si nascondono dietro un pulsante "•••", evitando che la barra vada a capo; da 1024px in su sono di nuovo tutte visibili
@@ -100,6 +100,7 @@ Migrazioni rilevanti per il flusso attuale:
 | `20260621000000_cancel_poll_admin_only.sql` | Policy delete poll: solo admin, solo aperte |
 | `20260723130000_calendar_open_date_proposals.sql` | Permette a qualsiasi membro di proporre date sulla votazione aperta |
 | `20260723140000_enable_realtime_planner_tables.sql` | Abilita Supabase Realtime sulle tabelle della votazione + pizzerias |
+| `20261216150000_reviews_attendees_only.sql` | Solo i partecipanti possono votare un evento |
 
 ### 4. Supabase Auth
 

@@ -319,7 +319,7 @@ Pagina: `/eventi/[id]` — componente principale: `src/app/eventi/[id]/page.tsx`
 - Gestione orario prenotazione (owner/admin) tramite `EventScheduleManager`.
 - Cambio pizzeria associata all'evento (owner/admin) tramite `EventLocationManager`.
 - Partecipanti: ogni membro puo aggiungersi/rimuoversi; admin puo aggiungere/rimuovere qualsiasi membro (`AttendeesManager`).
-- Recensioni per categoria (0-10, mezzi punti supportati) tramite `ReviewForm`.
+- Voto unico (0-10, mezzi punti supportati) tramite `ReviewForm`, solo per i partecipanti (RLS: `20261216150000_reviews_attendees_only.sql`). Il voto e salvato in `pizza_quality` con le altre categorie a `null`, cosi `final_score` (media generata delle categorie non nulle) coincide con il voto; i voti storici per categoria restano invariati.
 - Note evento multiutente: CRUD per autore nota tramite `EventNotesManager`.
 - Foto: upload da file/camera, tag unico "foto della serata", eliminazione da parte dell'autore (`PhotoGalleryManager`).
 

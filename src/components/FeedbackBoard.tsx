@@ -61,6 +61,17 @@ const PRIORITY_ICON: Record<FeedbackPriority, React.ReactNode> = {
   low: <FiArrowDown className="h-3.5 w-3.5" />,
 }
 
+const PRIORITY_RANK: Record<FeedbackPriority, number> = { high: 0, mid: 1, low: 2 }
+
+// Open items first, then by priority (unset last), then newest first.
+function compareFeedback(a: Feedback, b: Feedback) {
+  if (a.is_done !== b.is_done) return a.is_done ? 1 : -1
+  const rankA = a.priority ? PRIORITY_RANK[a.priority] : 3
+  const rankB = b.priority ? PRIORITY_RANK[b.priority] : 3
+  if (rankA !== rankB) return rankA - rankB
+  return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+}
+
 type DeleteTarget = { kind: 'single'; id: string } | { kind: 'selected' } | { kind: 'all' }
 
 export default function FeedbackBoard({ initialFeedback, userId, isAdmin }: FeedbackBoardProps) {
@@ -94,7 +105,7 @@ export default function FeedbackBoard({ initialFeedback, userId, isAdmin }: Feed
       if (statusFilter === 'todo' && item.is_done) return false
       if (priorityFilter !== 'all' && item.priority !== priorityFilter) return false
       return true
-    })
+    }).sort(compareFeedback)
   }, [feedback, statusFilter, priorityFilter])
 
   const onSubmit = async (event: React.FormEvent) => {

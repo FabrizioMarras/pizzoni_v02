@@ -18,7 +18,7 @@ export default function GuidaPage() {
             <p><strong>3. Finalizzazione:</strong> owner/admin chiude la votazione e seleziona la data più votata.</p>
             <p><strong>4. Evento creato:</strong> l&apos;evento viene creato automaticamente in <strong>Eventi</strong>.</p>
             <p><strong>5. Orario:</strong> owner/admin imposta data+ora prenotazione nel dettaglio evento.</p>
-            <p><strong>6. Serata completata:</strong> apri il dettaglio evento, aggiungi recensione, note e foto.</p>
+            <p><strong>6. Serata completata:</strong> apri il dettaglio evento, aggiungi il tuo voto, note e foto.</p>
           </div>
         </section>
 
@@ -28,7 +28,7 @@ export default function GuidaPage() {
             <p><strong>Classifica:</strong> vedi le migliori pizzerie in base ai voti medi.</p>
             <p><strong>Pizzerie:</strong> inserisci un locale nel catalogo, filtra visitate/non visitate e apri Google Maps.</p>
             <p><strong>Eventi:</strong> crea/vota una votazione, vedi prossimo evento e storico serate concluse.</p>
-            <p><strong>Dettaglio evento:</strong> partecipa, imposta orario (owner/admin), recensisci, aggiungi note, carica foto.</p>
+            <p><strong>Dettaglio evento:</strong> partecipa, imposta orario (owner/admin), vota, aggiungi note, carica foto.</p>
             <p><strong>Profilo:</strong> aggiorna nome/avatar; gli admin gestiscono gli inviti.</p>
           </div>
         </section>
@@ -66,6 +66,7 @@ export default function GuidaPage() {
           <h2 className="text-3xl">Domande Comuni</h2>
           <div className="space-y-2 text-sm text-[var(--ink)]">
             <p><strong>Se non ho votato la votazione?</strong> Nel dettaglio evento puoi cliccare <strong>Partecipo</strong>.</p>
+            <p><strong>Perché non posso votare un evento?</strong> Può votare solo chi è tra i partecipanti: se c&apos;eri, clicca <strong>Partecipo</strong>.</p>
             <p><strong>Posso essere aggiunto manualmente?</strong> Si, un admin puo aggiungerti nei partecipanti.</p>
             <p><strong>Come entro nell&apos;app?</strong> Accesso solo con Google e solo per email invitate.</p>
             <p><strong>Posso avere più eventi futuri?</strong> Sì, il sistema lo permette.</p>

@@ -62,6 +62,7 @@ This project uses SQL migration files stored in `supabase/migrations/`.
   - `20260723140000_enable_realtime_planner_tables.sql`
   - `20260724100000_feedback_board.sql`
   - `20260724150000_invites_delete_admin.sql`
+  - `20261216150000_reviews_attendees_only.sql`
 
 ## Naming convention
 

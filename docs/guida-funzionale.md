@@ -98,8 +98,8 @@ Per i dettagli tecnici, vedere `docs/documentazione-tecnica.md`.
 - L'admin puo aggiungere o rimuovere qualsiasi membro tramite un menu a discesa.
 
 **Recensioni**
-- Ogni membro puo inserire o modificare la propria recensione.
-- Categorie di voto: qualita pizza, ambiente, servizio, rapporto qualita/prezzo (scala 0-10, supporto mezzi punti es. 8.5).
+- Solo chi e tra i partecipanti puo inserire o modificare il proprio voto.
+- Voto unico (scala 0-10, supporto mezzi punti es. 8.5). I voti precedenti, dati per categorie, mantengono la loro media.
 - Elenco di tutte le recensioni ricevute con punteggio finale.
 
 **Note evento**
